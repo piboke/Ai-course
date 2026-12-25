@@ -1,0 +1,262 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Teacher forcing, cross-entropy, gradienty logitów i pełna pętla uczenia modelu językowego."><meta name="theme-color" content="#222b36"><title>Od predykcji do treningu modelu | AI od środka</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script defer src="assets/search-index.js"></script><script defer src="assets/app.js"></script></head><body data-lesson="21"><a class="skip" href="#main">Przejdź do treści</a><header class="header"><div class="shell header-inner"><a class="brand" href="index.html"><span class="brandmark">AI<span>+</span></span><span><b>AI OD ŚRODKA</b><small>OD WEKTORA DO LLM</small></span></a><nav aria-label="Menu główne"><a href="index.html">Program kursu</a><a href="glossary.html">Słownik</a><a href="laboratorium.html">Laboratorium</a></nav><button class="search-trigger" type="button" aria-label="Szukaj w kursie">⌕ <span>Szukaj</span></button></div></header><main id="main" class="shell layout"><aside class="sidebar"><details class="mobile-menu"><summary>Spis lekcji <span>+</span></summary><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" ><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" ><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" ><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" aria-current="page"><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></details><div class="desktop-nav"><div class="nav-head"><span class="kicker">Program kursu</span><span data-progress>0 / 21</span></div><div class="progressbar"><i data-progress-bar></i></div><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" ><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" ><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" ><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" aria-current="page"><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></div></aside><article class="lesson"><div class="breadcrumb"><a href="index.html">Program</a><span>/</span><span>Modele językowe</span></div><div class="lesson-hero"><p class="kicker"><i class="dot"></i> LEKCJA 21 / 21</p><h1>Od predykcji do treningu modelu<span>.</span></h1><p class="lead">Teacher forcing, cross-entropy, gradienty logitów i pełna pętla uczenia modelu językowego.</p><div class="meta"><span>16–22 min · pełna lekcja</span><button class="outline" type="button" data-mark="21">Oznacz jako ukończoną</button></div></div><div class="quicknav"><a href="#overview">01 · Intuicja</a><a href="#definitions">02 · Definicje</a><a href="#deep">03 · Mechanizm i obliczenia</a><a href="#sources">04 · Źródła</a></div><section id="overview" class="overview"><div class="kicker">POZIOM 1 / ZROZUM IDEĘ</div><h2>O co w tym chodzi?</h2><div class="info-grid"><div><h3>Dlaczego?</h3><p>Sama architektura przewidująca następny token nie tworzy wiedzy. Potrzebujemy danych z automatycznymi etykietami i miary błędu różniczkowalnej względem wszystkich wag.</p></div><div><h3>Jak?</h3><p>Przesuwamy cele o pozycję, stosujemy maskę przyczynową, obliczamy logity dla batcha i minimalizujemy cross-entropy. Backpropagation przesyła gradienty do parametrów, optimizer je aktualizuje.</p></div></div><div class="example"><div class="kicker">PRZYKŁAD NA LICZBACH</div><p>Jeśli p prawdziwego tokenu=0,25, loss=−ln(0,25)≈1,386. Dla p=[0,5;0,3;0,2], prawdziwa klasa 2, gradient po logitach to [0,5;−0,7;0,2].</p></div><p class="related">Potrzebujesz kontekstu? <a href="20.html">Lekcja 20 · Trzy rodziny transformerów ↗</a></p></section><section id="definitions"><div class="kicker">POZIOM 2 / POJĘCIA</div><h2>Zanim przejdziesz dalej</h2><div class="term-grid"><a class="term-card" href="glossary.html#self-supervised"><b>Samonadzorowanie</b><span>Tworzenie celów treningowych automatycznie z samych danych, np. po przesunięciu sekwencji o jeden token. Etykieta nie jest wymyślana przez człowieka, ale nadal istnieje jako cel.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#teacher-forcing"><b>Teacher forcing</b><span>W treningu sekwencji model korzysta z prawdziwej wcześniejszej historii z danych, nie z własnych przewidywań. Umożliwia równoległe liczenie pozycji przy causal mask transformera.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#causal-mask"><b>Causal mask</b><span>Maska blokująca w autoregresyjnym decoderze dostęp do przyszłych pozycji. Typowo dodaje −∞ do zabronionej oceny przed softmaxem. Nie jest etykietą treningową.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#logit"><b>Logit</b><span>Surowa, nienormalizowana ocena klasy przed softmaxem. Może przyjąć dowolną skończoną wartość. Różnice logitów określają relacje prawdopodobieństw.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#softmax"><b>Softmax</b><span>Funkcja exp(zᵢ)/Σexp(zⱼ) tworząca rozkład prawdopodobieństwa: wartości dodatnie sumują się do 1. Aby uniknąć przepełnienia, odejmuje się maksimum logitów.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#cross-entropy"><b>Cross-entropy (entropia krzyżowa)</b><span>Funkcja straty −Σqᵢln pᵢ między celem q a predykcją p. Dla etykiety one-hot upraszcza się do −ln prawdopodobieństwa prawdziwego tokenu.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#loss"><b>Funkcja straty (loss)</b><span>Skalar określający, jak niezgodna jest predykcja z celem. MSE mierzy kwadrat błędu liczbowego, cross-entropy karze niskie prawdopodobieństwo prawdziwej klasy.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#gradient"><b>Gradient</b><span>Wektor lub tensor wszystkich pochodnych cząstkowych straty po parametrach. Każda waga ma odpowiednią wartość gradientu. Wskazuje lokalny kierunek wzrostu straty.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#perplexity"><b>Perplexity</b><span>Exp średniej ujemnej log-wiarygodności tokenów. Intuicyjna skala niepewności, nie dosłowna liczba wyborów. Porównania wymagają porównywalnych jednostek tokenizacji i danych.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#exposure-bias"><b>Exposure bias</b><span>Rozbieżność między historią prawdziwych tokenów podczas treningu teacher forcing a historią własnych tokenów podczas generowania. Błędy mogą zmieniać późniejszy kontekst.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#validation"><b>Walidacja</b><span>Ocena modelu na odłożonym zbiorze bez aktualizacji wag. Niezależny zbiór testowy powinien pozostać oddzielony od wyboru hiperparametrów.</span><small>Definicja ↗</small></a></div><p><a class="text-link" href="glossary.html">Pełny słownik pojęć ↗</a></p></section><aside class="lab-cta"><div><div class="kicker">SPRÓBUJ SAMODZIELNIE</div><h3>Obliczenia na żywo</h3><p>Zmień dane wejściowe i zobacz, jak zmienia się wynik.</p></div><a class="button" href="laboratorium.html#softmax">Otwórz laboratorium ↗</a></aside><section id="deep"><div class="kicker">POZIOM 3 / PEŁNA LEKCJA</div><div class="section-head"><div><h2>Mechanizm i obliczenia</h2><p>Rozwiń interesujący Cię fragment lub przeczytaj całość. Wzory, kod i ćwiczenia są w środku.</p></div><button id="expand-all" class="outline" type="button">Rozwiń wszystko +</button></div><div class="details-list"><details class="lesson-section" id="s1"><summary><span class="section-counter">01</span><span>Model nie wie, że ma się uczyć</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W poprzedniej części zrozumieliśmy strukturę decoder-only. Na wejściu tokeny, na wyjściu dla każdej pozycji wektor logitów dla słownika. To tylko funkcja obliczeniowa. Jeśli wagi są losowe, funkcja także działa: zwróci liczby. Nie ma jednak powodu, by te liczby były przydatne.</p>
+<p>Żeby parametry ukształtowały się w sposób użyteczny, potrzebujemy trzech rzeczy:</p>
+<ul>
+<li><strong>danych</strong>, z których wynikają oczekiwane odpowiedzi;</li>
+<li><strong>funkcji straty</strong> (loss), jednej liczby opisującej, jak słabe były predykcje;</li>
+<li><strong>procedury optymalizacji</strong>, która wykorzysta gradient, aby aktualizować parametry.</li>
+</ul>
+<p>To nie jest proces, w którym program kopiuje informacje z tekstu do specjalnej tablicy faktów. Każde kolejne przewidywanie tworzy sygnał modyfikujący parametry, które są współdzielone przez ogromną liczbę różnych kontekstów.</p>
+</div></details><details class="lesson-section" id="s2"><summary><span class="section-counter">02</span><span>Samonadzorowanie: dane są własnym nauczycielem</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W typowym uczeniu nadzorowanym klasyfikatora ktoś określa etykietę: wiadomość X jest spamem lub nie. Zbieranie oznaczonych danych jest kosztowne i ogranicza model do konkretnego zadania.</p>
+<p>W modelu językowym etykiety już są w tekście. Jeżeli w danych występuje „Strażnik otworzył bramę”, dostajemy kilka par: prefiks i następny element. Nie potrzebujemy człowieka oznaczającego, jaki token był następny. To <strong>self-supervised learning</strong>, samonadzorowanie: sygnał treningowy tworzymy z samego wejścia. Nie oznacza braku etykiet. Etykieta istnieje, lecz pochodzi z oryginalnej sekwencji.</p>
+<p>N-gramy, które omawialiśmy w <a href="07.html">lekcji 7</a>, także przewidywały następny symbol, jednak potrzebowały liczników konkretnych kontekstów. Model neuronowy Bengio i in. (2000) uczył się wspólnych reprezentacji i funkcji prawdopodobieństwa. Współczesny transformator zwiększa zdolność korzystania z kontekstu, ale nie wymyślił samego celu predykcji.</p>
+</div></details><details class="lesson-section" id="s3"><summary><span class="section-counter">03</span><span>Dane wejściowe i cele: przesunięcie o jeden token</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Użyjmy umownego słownika A, B, C, D. To tokeny, a niekoniecznie słowa. Sekwencja treningowa to [A, B, C, D].</p>
+<table>
+<thead>
+<tr>
+<th align="right">Pozycja</th>
+<th>Token wejścia X</th>
+<th>Cel Y</th>
+<th>Dozwolony kontekst</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>B</td>
+<td>C</td>
+<td>A, B</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>C</td>
+<td>D</td>
+<td>A, B, C</td>
+</tr>
+</tbody></table>
+<p>X = sekwencja bez ostatniego tokenu, Y = sekwencja bez pierwszego. W pseudokodzie C#:</p>
+<pre><code class="language-csharp">int[] tokens = [10, 11, 12, 13];
+int[] x = tokens[..^1]; // [10, 11, 12]
+int[] y = tokens[1..];  // [11, 12, 13]
+</code></pre>
+<p>Każdy element Y jest odpowiedzią, którą ma przewidzieć odpowiadająca pozycja X. Można uwzględniać tokeny początku i końca dokumentu lub trenować na odcinkach dłuższych ciągów. Dokładna strategia przygotowania danych zależy od implementacji.</p>
+<p>Nie należy mieszać dwóch mechanizmów: przesunięcie celu określa <strong>czego</strong> model się uczy; causal mask określa <strong>do jakiej informacji</strong> ma dostęp podczas obliczenia. Bez maski pozycja 0 mogłaby odczytać B z pozycji 1, czyli podejrzeć odpowiedź.</p>
+</div></details><details class="lesson-section" id="s4"><summary><span class="section-counter">04</span><span>Teacher forcing</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W treningu każdy kolejny prefiks zawiera <strong>prawdziwe</strong> wcześniejsze tokeny. Pozycja 0 może przewidzieć D zamiast B, ale pozycja 1 i tak dostanie B jako wejście, bo to prawdziwy token treningowy. Nie podstawiamy przewidywania D do kolejnej pozycji.</p>
+<p>Ta strategia to teacher forcing. W sieciach rekurencyjnych przyspiesza uczenie i pomaga rozdzielić błędy generacji od uczenia kolejnych predykcji; transformer dodatkowo może obliczać pozycje w znanej sekwencji równolegle, przy założeniu poprawnego maskowania.</p>
+<p>Nie oznacza, że model w treningu zawsze przewiduje poprawnie. Błąd na pozycji 0 nadal wpływa na trening. Wszystkie pozycje tworzą sygnał loss.</p>
+<p>W inferencji sytuacja jest inna: właśnie wygenerowany D staje się częścią kontekstu następnego kroku. Błędy mogą się kumulować. Rozbieżność między historią z danych a historią modelu często określa się jako exposure bias. Nie jest to dowód, że teacher forcing jest zły; ma ogromną zaletę obliczeniową. Modele trzeba jednak oceniać również na długich generacjach, nie tylko na predykcji pojedynczych prawdziwych tokenów.</p>
+</div></details><details class="lesson-section" id="s5"><summary><span class="section-counter">05</span><span>Logits: surowe oceny, nie prawdopodobieństwa</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Wektor wyjściowy ostatniej warstwy dla wybranej pozycji ma wymiar d_model. Głowica wyjściowa przekształca ten wektor na V liczb, gdzie V to rozmiar słownika. Dla W_out o kształcie V × d_model i kolumnowego h:</p>
+<p>[
+z = W_{mathrm{out}}h+b
+]</p>
+<p>Każda współrzędna z to logit dla jednego tokenu. Logit może być ujemny, dodatni lub zerowy. Nie ma obowiązku mieścić się w [0,1] ani by ich suma była równa 1.</p>
+<p>Softmax przekształca je w prawdopodobieństwa:</p>
+<p>[
+p_i=rac{exp(z_i)}{sum_jexp(z_j)}
+]</p>
+<p>Dlaczego funkcja wykładnicza? Jest dodatnia i monotoniczna, więc zachowuje kolejność logitów. Podział przez sumę normalizuje rozkład. Dodanie tej samej stałej do wszystkich logitów nie zmieni prawdopodobieństw, bo algebraicznie skraca się czynnik exp(stała).</p>
+<p>Przy logits [2,1,0] wartości exp to około [7,389; 2,718; 1]. Suma 11,107. Po normalizacji p ≈ [0,6652; 0,2447; 0,0900].</p>
+<p>Jeżeli prawdziwy token jest drugi, model przypisał mu około 24,5% prawdopodobieństwa. Pytanie: jak z tego zrobić sygnał uczenia?</p>
+</div></details><details class="lesson-section" id="s6"><summary><span class="section-counter">06</span><span>Dlaczego accuracy nie wystarczy</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Accuracy sprawdza, czy najwyższa ocena wskazuje prawdziwy token. Dla modelu z rozkładem [0,51; 0,49] i modelu z [0,99; 0,01] może wynosić tyle samo, choć ich pewność jest skrajnie różna. Co więcej, małe zmiany logitów zwykle nie zmieniają argmax. Taka miara nie podaje użytecznej, gładkiej pochodnej.</p>
+<p>Używamy więc funkcji straty, która uwzględnia całe przewidywanie, a przede wszystkim prawdopodobieństwo prawdziwego tokenu:</p>
+<p>[
+L=-ln p_y
+]</p>
+<p>gdzie y oznacza indeks prawdziwego tokenu, a ln to logarytm naturalny.</p>
+<table>
+<thead>
+<tr>
+<th align="right">Prawdziwy token ma p</th>
+<th align="right">Strata</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">0,99</td>
+<td align="right">0,010</td>
+</tr>
+<tr>
+<td align="right">0,90</td>
+<td align="right">0,105</td>
+</tr>
+<tr>
+<td align="right">0,50</td>
+<td align="right">0,693</td>
+</tr>
+<tr>
+<td align="right">0,10</td>
+<td align="right">2,303</td>
+</tr>
+<tr>
+<td align="right">0,01</td>
+<td align="right">4,605</td>
+</tr>
+</tbody></table>
+<p>Znak minus sprawia, że im mniejsze prawdopodobieństwo prawdziwego wyniku, tym większa nieujemna strata. p = 1 dawałoby loss 0; p bliskie zeru bardzo dużą karę.</p>
+</div></details><details class="lesson-section" id="s7"><summary><span class="section-counter">07</span><span>Dlaczego nazywamy to cross-entropy?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Rozkład docelowy q przypisuje prawdziwemu tokenowi wartość 1, wszystkim pozostałym 0. To etykieta one-hot.</p>
+<p>[
+H(q,p)=-sum_i q_iln(p_i)
+]</p>
+<p>Ponieważ tylko q_y = 1, wszystkie pozostałe wyrazy znikają:</p>
+<p>[
+H(q,p)=-ln(p_y)
+]</p>
+<p>W ten sposób dochodzimy do wzoru z poprzedniej sekcji. Nie trzeba tworzyć tablicy pełnej zer. W praktyce funkcja straty może przyjmować po prostu indeks klasy.</p>
+<p>Przykład: obserwowany token to C, model zwraca p(B)=0,50, p(C)=0,35, p(D)=0,15. Cross-entropy wynosi -ln(0,35) ≈ 1,050. Liczy się C, nie to, ile prawdopodobieństwa model przydzielił tokenowi, który sam chciał wybrać.</p>
+<p>Jeżeli mamy sekwencję wielu tokenów, iloczyn warunkowych prawdopodobieństw jest wiarygodnością tej sekwencji. Logarytm iloczynu jest sumą logarytmów. Maksymalizacja wiarygodności i minimalizacja sumy ujemnych logarytmów są więc równoważne dla tego samego zestawu pozycji.</p>
+</div></details><details class="lesson-section" id="s8"><summary><span class="section-counter">08</span><span>Cross-entropy bez błędów numerycznych</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Nie chcesz w implementacji obliczać e^1000, bo zwykły typ double przepełni zakres. Nie chcesz też liczyć log(0), gdy bardzo małe p zaokrągli się w komputerze do zera.</p>
+<p>Możemy połączyć log-softmax z loss:</p>
+<p>[
+-ln p_y=lnleft(sum_i e^{z_i}
+ight)-z_y
+]</p>
+<p>Wersja stabilna (m = max logits):</p>
+<p>[
+L=m+lnsum_i e^{z_i-m}-z_y
+]</p>
+<p>Po odjęciu maksimum żaden argument exp nie jest dodatni. Zmniejsza to ryzyko przepełnienia. Praktyczne biblioteki łączą operacje jeszcze wydajniej.</p>
+<pre><code class="language-csharp">static double CrossEntropy(double[] logits, int target)
+{
+    if (logits.Length == 0 || target &lt; 0 ||
+        target &gt;= logits.Length ||
+        logits.Any(z =&gt; !double.IsFinite(z)))
+        throw new ArgumentException();
+
+    double m = logits.Max();
+    double sum = logits.Sum(z =&gt; Math.Exp(z - m));
+    return Math.Log(sum) + (m - logits[target]);
+}
+</code></pre>
+<p>Dla [2,1,0] i target = 1 mamy m=2, sum = 1 + e^-1 + e^-2 ≈ 1,5032. L ≈ ln(1,5032)+1 ≈ 1,4076. Jest to również -ln(0,2447).</p>
+<p>To przykład dla jednej pozycji i skończonych logitów. W produkcji funkcja tensorowa obsługuje batch, maskowanie pozycji, stabilne obliczenia i gradient GPU. Nie należy samodzielnie stosować softmax do wejścia bibliotecznej CrossEntropyLoss oczekującej logitów.</p>
+</div></details><details class="lesson-section" id="s9"><summary><span class="section-counter">09</span><span>Skąd model wie, które oceny poprawić?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W loss dla softmaxu i etykiety one-hot pochodna po logicie z_i wynosi:</p>
+<p>[
+rac{partial L}{partial z_i}=p_i-q_i
+]</p>
+<p>Pokażmy na liczbach. Prawdziwy token B. Przewidywanie B=0,50, C=0,35, D=0,15.</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th align="right">p</th>
+<th align="right">q</th>
+<th align="right">Gradient p-q</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>B</td>
+<td align="right">0,50</td>
+<td align="right">1</td>
+<td align="right">-0,50</td>
+</tr>
+<tr>
+<td>C</td>
+<td align="right">0,35</td>
+<td align="right">0</td>
+<td align="right">0,35</td>
+</tr>
+<tr>
+<td>D</td>
+<td align="right">0,15</td>
+<td align="right">0</td>
+<td align="right">0,15</td>
+</tr>
+</tbody></table>
+<p>W gradient descent odejmujemy gradient. Jeśli moglibyśmy bezpośrednio uczyć logits (tylko przykład), to przy learning rate 0,1 zwiększylibyśmy logit B o 0,05, a C i D zmniejszylibyśmy odpowiednio o 0,035 i 0,015. Poprawny token otrzymuje większą względną ocenę.</p>
+<p><strong>Skąd wzór?</strong> Ponieważ L = logsumexp(z) - z_y, pochodną pierwszej części jest softmax p_i, a pochodną -z_y jest -1 dla poprawnej klasy i 0 dla reszty. To daje p_i-q_i.</p>
+<p>W prawdziwym modelu logits są wynikiem sieci, a nie niezależnymi parametrami. Gradient trzeba przez regułę łańcuchową przesłać wstecz do W_out, h, embeddingów, wag attention itd. Z tego powodu <a href="11.html">lekcja 11</a> o backpropagation jest tak istotna: mechanizm działa na tej samej zasadzie nawet wtedy, gdy graf obliczeń ma miliardy parametrów.</p>
+<p>Przykładowo dla z = W_out h + b:</p>
+<p>[
+rac{partial L}{partial W_{mathrm{out}}}
+=(p-q)h^T
+]</p>
+<p>Jeżeli V=3 i d_model=2, gradient po W_out ma kształt 3 × 2. Gdy h=[2,1], gradient dla B wynosi [-1,-0,5]. Każda waga ma osobną pochodną. Optimizer modyfikuje je wszystkie, a gradient po h płynie dalej do wcześniejszych bloków.</p>
+</div></details><details class="lesson-section" id="s10"><summary><span class="section-counter">10</span><span>Pełny krok treningu batcha</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Pojedynczy przykład jest pomocny do zrozumienia matematyki, ale nie wykorzystuje dobrze GPU. Przyjmijmy batch B sekwencji, każda T pozycji, słownik V.</p>
+<table>
+<thead>
+<tr>
+<th>Tensor</th>
+<th>Kształt</th>
+<th>Co oznacza</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>X</td>
+<td>[B,T]</td>
+<td>tokeny wejściowe</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>[B,T]</td>
+<td>prawdziwe następne tokeny</td>
+</tr>
+<tr>
+<td>H</td>
+<td>[B,T,d_model]</td>
+<td>stany ukryte</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>[B,T,V]</td>
+<td>logits każdej pozycji</td>
+</tr>
+<tr>
+<td>loss mask</td>
+<td>[B,T]</td>
+<td>które pozycje liczymy</td>
+</tr>
+<tr>
+<td>L</td>
+<td>scalar</td>
+<td>średnia straty</td>
+</tr>
+</tbody></table>
+<p>Jeżeli zdania mają różne długości, padding uzupełnia batch do wspólnego rozmiaru. Maska wejścia zabrania korzystania z paddingu; maska lossu wyłącza niepotrzebne cele ze straty. Dla ważnych pozycji i:</p>
+<p>[
+L_{mathrm{batch}}=rac{sum_i m_i L_i}{sum_i m_i}
+]</p>
+<p>gdzie m_i to 1 dla ważnej pozycji, 0 dla pomijanej. Batch bez żadnej ważnej pozycji należy obsłużyć oddzielnie; nie wolno dzielić przez zero.</p>
+<p>Pseudokod C#:</p>
+<pre><code class="language-csharp">foreach (var batch in dataset)
+{
+    var (x, y, inputMask, lossMask) = Shift(batch);
+    optimizer.ZeroGrad();
+
+    var logits = model.Forward(x, inputMask);
+    var loss = CrossEntropy(logits, y, lossMask);
+
+    loss.Backward();    // oblicz gradienty
+    optimizer.Step();   // zaktualizuj wagi
+}
+</code></pre>
+<p>To skrót interfejsów, nie kompletna biblioteka. Forward realizuje model z causal mask. Backward wykorzystuje zapisane lub odtworzone pośrednie aktywacje. Optimizer często AdamW aktualizuje parametry na podstawie gradientu i własnych stanów. Nie myl lossu z optimizerem: pierwszy mówi, co minimalizować, drugi jak przejść do następnego punktu przestrzeni parametrów.</p>
+</div></details><details class="lesson-section" id="s11"><summary><span class="section-counter">11</span><span>Epoch, walidacja i perplexity</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W pretreningu tekst jest dzielony na przykłady. Epoch to jedno przejście przez zdefiniowany zbiór, a step to aktualizacja optimizera; przy gradient accumulation jeden step może agregować kilka mikrobatchy. W bardzo dużym pretreningu częściej śledzi się łączną liczbę tokenów i kroków niż intuicyjne epoki.</p>
+<p>Validation loss obliczamy na osobnym zbiorze bez aktualizacji wag. Może nam powiedzieć, czy model lepiej generalizuje na próbki z podobnego rozkładu. Gdy dane walidacyjne przeciekają do treningu, wynik nie jest wiarygodny.</p>
+<p>Wygodną metryką jest perplexity:</p>
+<p>[
+operatorname{PP}=exp(L_{mathrm{mean}})
+]</p>
+<p>Dla trzech strat 0,693; 0,105; 1,609 średnia to 0,802, a PP ≈ 2,23. To skala geometrycznej niepewności co do następnego tokenu, nie dosłowna liczba rozważanych słów. Aby porównywać perplexity modeli, potrzebujemy zgodnej tokenizacji i porównywalnego zbioru danych.</p>
+</div></details><details class="lesson-section" id="s12"><summary><span class="section-counter">12</span><span>Czego loss nie mierzy?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Niska strata mówi, że model dobrze przewiduje tokeny z danych. Nie jest dowodem poprawnego rozumowania, prawdziwości wygenerowanej informacji, bezpieczeństwa kodu ani zgodności z kontraktami.</p>
+<p>Model może dobrze przewidzieć popularny fragment kodu i mimo to użyć nieodpowiedniego komponentu. Może tworzyć syntaktycznie prawidłowe wywołania, których efekty są niepożądane. Dlatego ocena agenta kodującego wymaga oddzielnych testów i ewaluacji całych zadań. Również instruowanie, fine-tuning, alignment i sposób wyszukiwania kontekstu to inne elementy całego systemu.</p>
+<p>W następnej lekcji zapytamy o skalę: jak dane, batch, optymalizator i pamięć GPU wpływają na koszt treningu. Pojedyncza operacja jest już zrozumiała. Teraz trzeba zorganizować miliardy takich obliczeń.</p>
+</div></details><details class="lesson-section" id="s13"><summary><span class="section-counter">13</span><span>Pytania kontrolne</span><span class="plus">+</span></summary><div class="deep-content prose"><ol>
+<li>Dla [A,B,C,D] podaj wejście, cel i dozwolony kontekst pozycji 1.</li>
+<li>Czy teacher forcing oznacza, że model nie może popełnić błędu?</li>
+<li>Oblicz stratę dla p poprawnej klasy = 0,25.</li>
+<li>Model zwraca p=[0,5; 0,3; 0,2]. Prawdziwy token jest drugi. Oblicz p-q.</li>
+<li>Dla B=2, T=8, V=50 000 ile elementów ma tensor logitów?</li>
+<li>Dlaczego niski validation loss nie dowodzi poprawności generowanego oprogramowania?</li>
+</ol>
+</div></details><details class="lesson-section" id="s14"><summary><span class="section-counter">14</span><span>Odpowiedzi</span><span class="plus">+</span></summary><div class="deep-content prose"><ol>
+<li>X=[A,B,C], Y=[B,C,D]. Pozycja 1 widzi A i B, przewiduje C.</li>
+<li>Nie. Kolejne wejście pochodzi z danych, ale błędna predykcja nadal zwiększa loss.</li>
+<li>-ln(0,25) ≈ 1,386.</li>
+<li>[0,5; -0,7; 0,2].</li>
+<li>2 × 8 × 50 000 = 800 000 liczb.</li>
+<li>Loss mierzy prawdopodobieństwo obserwowanych tokenów. Nie uruchamia programu, nie sprawdza kontraktów i nie ocenia intencji użytkownika.</li>
+</ol>
+</div></details></div></section><section id="sources"><div class="kicker">LEKTURA UZUPEŁNIAJĄCA</div><h2>Źródła i dalsza nauka</h2><ul class="sources"><li><a href="https://papers.neurips.cc/paper/2000/hash/728f206c2a01bf572b5940d7d9a8fa4c-Abstract.html" target="_blank" rel="noopener noreferrer">Bengio i in. (2000): A Neural Probabilistic Language Model ↗</a></li><li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Vaswani i in. (2017): Attention Is All You Need ↗</a></li><li><a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank" rel="noopener noreferrer">Radford i in. (2019): Language Models are Unsupervised Multitask Learners ↗</a></li><li><a href="https://arxiv.org/abs/1506.03099" target="_blank" rel="noopener noreferrer">Bengio i in. (2015): Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks ↗</a></li><li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html" target="_blank" rel="noopener noreferrer">PyTorch: CrossEntropyLoss (oficjalna dokumentacja) ↗</a></li></ul></section><nav class="prev-next" aria-label="Nawigacja lekcji"><a href="20.html"><small>← Poprzednia lekcja</small><b>Trzy rodziny transformerów</b></a><a class="next" href="index.html"><small>Kurs będzie rozwijany</small><b>Do programu ↗</b></a></nav></article></main><footer><div class="shell footer-inner"><b>AI OD ŚRODKA <span>+</span></b><span>Podręcznik techniczny · 2026 · bez reklam i analityki</span><a href="glossary.html">Słownik pojęć ↗</a></div></footer><dialog id="search-dialog"><form method="dialog" class="search-top"><h2>Szukaj w kursie</h2><button aria-label="Zamknij wyszukiwanie">×</button></form><input type="search" id="search-input" placeholder="np. gradient, maska, LSTM..." aria-label="Szukana fraza"><div id="search-results" aria-live="polite"></div></dialog></body></html>

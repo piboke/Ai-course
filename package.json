@@ -1,0 +1,1 @@
+{"name":"ai-od-srodka","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node test.mjs"},"dependencies":{"katex":"0.19.1","marked":"18.4.4"}}

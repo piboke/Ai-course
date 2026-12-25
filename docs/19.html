@@ -1,0 +1,340 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Attention, FFN, residual, normalizacja i pozycja składają się w operacyjny blok."><meta name="theme-color" content="#222b36"><title>Pełny blok transformera | AI od środka</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script defer src="assets/search-index.js"></script><script defer src="assets/app.js"></script></head><body data-lesson="19"><a class="skip" href="#main">Przejdź do treści</a><header class="header"><div class="shell header-inner"><a class="brand" href="index.html"><span class="brandmark">AI<span>+</span></span><span><b>AI OD ŚRODKA</b><small>OD WEKTORA DO LLM</small></span></a><nav aria-label="Menu główne"><a href="index.html">Program kursu</a><a href="glossary.html">Słownik</a><a href="laboratorium.html">Laboratorium</a></nav><button class="search-trigger" type="button" aria-label="Szukaj w kursie">⌕ <span>Szukaj</span></button></div></header><main id="main" class="shell layout"><aside class="sidebar"><details class="mobile-menu"><summary>Spis lekcji <span>+</span></summary><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" ><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" ><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" aria-current="page"><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" ><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></details><div class="desktop-nav"><div class="nav-head"><span class="kicker">Program kursu</span><span data-progress>0 / 21</span></div><div class="progressbar"><i data-progress-bar></i></div><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" ><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" ><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" aria-current="page"><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" ><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></div></aside><article class="lesson"><div class="breadcrumb"><a href="index.html">Program</a><span>/</span><span>Sekwencje i attention</span></div><div class="lesson-hero"><p class="kicker"><i class="dot"></i> LEKCJA 19 / 21</p><h1>Pełny blok transformera<span>.</span></h1><p class="lead">Attention, FFN, residual, normalizacja i pozycja składają się w operacyjny blok.</p><div class="meta"><span>14–19 min · pełna lekcja</span><button class="outline" type="button" data-mark="19">Oznacz jako ukończoną</button></div></div><div class="quicknav"><a href="#overview">01 · Intuicja</a><a href="#definitions">02 · Definicje</a><a href="#deep">03 · Mechanizm i obliczenia</a><a href="#sources">04 · Źródła</a></div><section id="overview" class="overview"><div class="kicker">POZIOM 1 / ZROZUM IDEĘ</div><h2>O co w tym chodzi?</h2><div class="info-grid"><div><h3>Dlaczego?</h3><p>Attention samotnie miesza informacje z innych pozycji. Potrzebujemy też nieliniowej transformacji każdej reprezentacji oraz stabilności przy wielu blokach.</p></div><div><h3>Jak?</h3><p>Self-attention miesza tokeny, FFN przekształca każdy osobno, residual dodaje pierwotny stan, normalizacja kontroluje skalę. Informacja pozycyjna pozwala rozróżnić kolejność.</p></div></div><div class="example"><div class="kicker">PRZYKŁAD NA LICZBACH</div><p>W uproszczonym pre-norm: u = x + Attention(Norm(x)); y = u + FFN(Norm(u)). Oba wyniki zachowują d_model, co umożliwia residual.</p></div><p class="related">Potrzebujesz kontekstu? <a href="18.html">Lekcja 18 · Multi-head attention ↗</a></p></section><section id="definitions"><div class="kicker">POZIOM 2 / POJĘCIA</div><h2>Zanim przejdziesz dalej</h2><div class="term-grid"><a class="term-card" href="glossary.html#transformer"><b>Transformer</b><span>Architektura sieci oparta na attention, przetwarzaniu pozycji przez FFN, połączeniach residual, normalizacji oraz mechanizmie pozycji. Może być użyta z różnymi celami treningowymi.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#ffn"><b>FFN (Feed-Forward Network)</b><span>W bloku transformera mała sieć stosowana do każdej pozycji osobno, zwykle rozszerzająca wymiar, stosująca nieliniowość i powracająca do d_model.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#residual"><b>Residual connection</b><span>Połączenie dodające wejście do przekształconego wyjścia, y=x+F(x). Ułatwia zachowanie informacji i przepływ gradientów przy głębokiej architekturze.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#layernorm"><b>Layer normalization</b><span>Normalizacja cech wewnątrz reprezentacji, np. przez odjęcie średniej i skalowanie według odchylenia z epsilon, następnie uczone skale/przesunięcia. Inna niż batch normalization.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#positional-encoding"><b>Kodowanie pozycji</b><span>Informacja o kolejności tokenów; bez niej samo symetryczne self-attention nie rozróżnia odpowiednio położenia. Istnieją m.in. kodowania absolutne i względne, RoPE.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#d-model"><b>d_model</b><span>Szerokość podstawowej reprezentacji tokenu w bloku transformera. Typowo jest zachowana między blokami, aby można było dodawać residual.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#activation"><b>Funkcja aktywacji</b><span>Nieliniowe przekształcenie wyniku neuronu lub warstwy. ReLU, sigmoid i tanh pozwalają modelować funkcje bardziej złożone od jednej transformacji afinicznej.</span><small>Definicja ↗</small></a></div><p><a class="text-link" href="glossary.html">Pełny słownik pojęć ↗</a></p></section><section id="deep"><div class="kicker">POZIOM 3 / PEŁNA LEKCJA</div><div class="section-head"><div><h2>Mechanizm i obliczenia</h2><p>Rozwiń interesujący Cię fragment lub przeczytaj całość. Wzory, kod i ćwiczenia są w środku.</p></div><button id="expand-all" class="outline" type="button">Rozwiń wszystko +</button></div><div class="details-list"><details class="lesson-section" id="s1"><summary><span class="section-counter">01</span><span>Krótki recap</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Multi-head attention pozwala każdemu tokenowi:</p>
+<ol>
+<li>utworzyć kilka zestawów Query, Key i Value;</li>
+<li>przeanalizować sekwencję z kilku perspektyw;</li>
+<li>pobrać informacje z istotnych pozycji;</li>
+<li>połączyć wyniki w nową reprezentację.</li>
+</ol>
+<p>Attention odpowiada więc głównie za komunikację:</p>
+<pre><code class="language-text">token ↔ pozostałe tokeny
+</code></pre>
+<p>Sam attention nie wystarcza jednak do budowy głębokiego modelu. Potrzebujemy jeszcze mechanizmów, które:</p>
+<ul>
+<li>przetworzą pobrane informacje;</li>
+<li>zachowają dotychczasową reprezentację;</li>
+<li>ustabilizują wartości podczas przechodzenia przez wiele warstw;</li>
+<li>dostarczą informację o kolejności tokenów.</li>
+</ul>
+<p>Te elementy tworzą <strong>blok transformera</strong>.</p>
+<hr>
+</div></details><details class="lesson-section" id="s2"><summary><span class="section-counter">02</span><span>Ogólna mapa</span><span class="plus">+</span></summary><div class="deep-content prose"><p>We współczesnym modelu generującym tekst pojedynczy blok można uprościć do:</p>
+<pre><code class="language-text">wejściowe reprezentacje tokenów
+              ↓
+        Layer Normalization
+              ↓
+  masked Multi-Head Self-Attention
+              ↓
+    dodanie ścieżki rezydualnej
+              ↓
+        Layer Normalization
+              ↓
+     Feed-Forward Network
+              ↓
+    dodanie ścieżki rezydualnej
+              ↓
+reprezentacje dla następnego bloku
+</code></pre>
+<p>Taki blok powtarzamy wielokrotnie:</p>
+<pre><code class="language-text">embeddingi
+    ↓
+blok 1
+    ↓
+blok 2
+    ↓
+blok 3
+    ↓
+...
+    ↓
+blok N
+</code></pre>
+<p>Każdy blok ma własne parametry. Blok 20 nie jest ponownym użyciem tych samych wag z bloku 1.</p>
+<hr>
+</div></details><details class="lesson-section" id="s3"><summary><span class="section-counter">03</span><span>Dwa główne rodzaje pracy</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Blok transformera wykonuje naprzemiennie dwie operacje.</p>
+</div></details><details class="lesson-section" id="s4"><summary><span class="section-counter">04</span><span>Attention: wymiana informacji</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Każdy token pobiera informacje od innych tokenów:</p>
+<pre><code class="language-text">Co w pozostałej części kontekstu jest dla mnie istotne?
+</code></pre>
+</div></details><details class="lesson-section" id="s5"><summary><span class="section-counter">05</span><span>Feed-forward network: indywidualne przetwarzanie</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Każdy token przetwarza swoją nową reprezentację niezależnie:</p>
+<pre><code class="language-text">Skoro już zebrałem kontekst, jak mam przekształcić własny stan?
+</code></pre>
+<p>To ważny podział:</p>
+<pre><code class="language-text">attention = komunikacja pomiędzy pozycjami
+FFN       = obliczenia wewnątrz każdej pozycji
+</code></pre>
+<hr>
+</div></details><details class="lesson-section" id="s6"><summary><span class="section-counter">06</span><span>Feed-Forward Network</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Po attention każdy token ma reprezentację wzbogaconą o informacje z kontekstu. Teraz trzeba ją dalej przetworzyć.</p>
+<p>Służy do tego <strong>Feed-Forward Network</strong>, w skrócie FFN.</p>
+<p>Działa ona osobno na każdym tokenie, ale używa tych samych wag na wszystkich pozycjach.</p>
+<pre><code class="language-text">token 1 → FFN
+token 2 → ta sama FFN
+token 3 → ta sama FFN
+</code></pre>
+<p>Tokeny nie komunikują się w tym etapie. Komunikacja odbyła się wcześniej przez attention.</p>
+<hr>
+</div></details><details class="lesson-section" id="s7"><summary><span class="section-counter">07</span><span>Rozszerzenie i zwężenie</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Typowa FFN składa się z dwóch transformacji liniowych z aktywacją pomiędzy nimi.</p>
+<pre><code class="language-text">d_model
+   ↓
+rozszerzenie do większego wymiaru
+   ↓
+funkcja aktywacji
+   ↓
+zwężenie z powrotem do d_model
+</code></pre>
+<p>Na przykład:</p>
+<pre><code class="language-text">4096 → 16 384 → 4096
+</code></pre>
+<p>Pierwsza warstwa tworzy szeroką przestrzeń roboczą. Aktywacja pozwala wprowadzić nieliniowość, a druga warstwa składa wynik z powrotem do podstawowego rozmiaru modelu.</p>
+<p>Można to porównać do tymczasowego rozwinięcia danych do bogatszej reprezentacji, wykonania transformacji i ponownego spakowania wyniku do wspólnego formatu.</p>
+<hr>
+</div></details><details class="lesson-section" id="s8"><summary><span class="section-counter">08</span><span>Po co FFN, skoro mamy attention?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Attention przede wszystkim miesza informacje pochodzące od różnych tokenów. Jego wynik nadal jest ważoną kombinacją wyuczonych Values.</p>
+<p>FFN pozwala wykonać bardziej złożone, nieliniowe przetworzenie tej mieszanki.</p>
+<p>Przykładowo attention może dostarczyć tokenowi informacje:</p>
+<pre><code class="language-text">aktualny podmiot
+czas zdania
+istotny czasownik
+wcześniejsze zaprzeczenie
+</code></pre>
+<p>FFN może przekształcić tę kombinację w reprezentację przydatną dla kolejnych warstw.</p>
+<p>Bez FFN transformer miałby znacznie mniejszą zdolność modelowania złożonych funkcji.</p>
+<p>Co istotne, w wielu transformerach znaczna część parametrów znajduje się właśnie w warstwach feed-forward, a nie w samym attention.</p>
+<hr>
+</div></details><details class="lesson-section" id="s9"><summary><span class="section-counter">09</span><span>Problem głębokiej sieci</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Chcemy ułożyć dziesiątki albo setki bloków transformera.</p>
+<p>Prosty schemat:</p>
+<pre><code class="language-text">x → blok 1 → blok 2 → ... → blok 100
+</code></pre>
+<p>tworzy długą ścieżkę. Każda warstwa może:</p>
+<ul>
+<li>niepotrzebnie zniszczyć użyteczną informację;</li>
+<li>zmienić skalę reprezentacji;</li>
+<li>utrudnić przepływ gradientu;</li>
+<li>sprawić, że głęboki model będzie niestabilny podczas treningu.</li>
+</ul>
+<p>Potrzebujemy sposobu, aby warstwa nie musiała za każdym razem budować całej reprezentacji od nowa.</p>
+<hr>
+</div></details><details class="lesson-section" id="s10"><summary><span class="section-counter">10</span><span>Residual connection: ucz się poprawki</span><span class="plus">+</span></summary><div class="deep-content prose"><p><strong>Residual connection</strong>, czyli połączenie rezydualne, przekazuje wejście warstwy bezpośrednio do jej wyjścia.</p>
+<p>Zamiast:</p>
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=F(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span></div>
+<p>mamy:</p>
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">y=x+F(x)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span></span></div>
+<p>Warstwa nie musi więc tworzyć całkowicie nowej reprezentacji. Może nauczyć się tylko poprawki:</p>
+<pre><code class="language-text">nowy stan
+=
+dotychczasowy stan
++
+to, co ta warstwa chce dodać
+</code></pre>
+<p>To bardzo ważna zmiana mentalna.</p>
+<p>Blok nie mówi:</p>
+<blockquote>
+<p>Wyrzuć poprzednią reprezentację i zastąp ją moją.</p>
+</blockquote>
+<p>Mówi:</p>
+<blockquote>
+<p>Zachowaj poprzednią reprezentację i dodaj moją aktualizację.</p>
+</blockquote>
+<hr>
+</div></details><details class="lesson-section" id="s11"><summary><span class="section-counter">11</span><span>Zachowuje informacje</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Jeżeli dana warstwa nie ma nic użytecznego do dodania, może wygenerować wartość bliską zeru. Wtedy reprezentacja przechodzi prawie bez zmian.</p>
+</div></details><details class="lesson-section" id="s12"><summary><span class="section-counter">12</span><span>Ułatwia trening głębokich modeli</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Gradient otrzymuje krótszą, bezpośrednią ścieżkę przez dodawanie, zamiast przechodzić wyłącznie przez wszystkie transformacje.</p>
+</div></details><details class="lesson-section" id="s13"><summary><span class="section-counter">13</span><span>Pozwala budować reprezentację stopniowo</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Kolejne bloki mogą dodawać następne aktualizacje:</p>
+<pre><code class="language-text">reprezentacja początkowa
++ informacja z bloku 1
++ informacja z bloku 2
++ informacja z bloku 3
+...
+</code></pre>
+<p>Nie oznacza to, że bloki są niezależne. Każdy pracuje na wyniku wszystkich wcześniejszych.</p>
+<hr>
+</div></details><details class="lesson-section" id="s14"><summary><span class="section-counter">14</span><span>Dwie ścieżki rezydualne w bloku</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W typowym bloku mamy dwa główne podzespoły:</p>
+<ol>
+<li>attention,</li>
+<li>FFN.</li>
+</ol>
+<p>Każdy otrzymuje własne połączenie rezydualne.</p>
+<pre><code class="language-text">x
+├──────────────────────────┐
+└─ attention(x) ───────────┴─► x + attention(x)
+                                  │
+                                  ├──────────────────┐
+                                  └─ FFN(...) ───────┴─► wynik
+</code></pre>
+<p>Dzięki temu zarówno komunikacja między tokenami, jak i indywidualne przetwarzanie tokenów działają jako aktualizacje istniejącego stanu.</p>
+<hr>
+</div></details><details class="lesson-section" id="s15"><summary><span class="section-counter">15</span><span>Layer Normalization</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Kolejny element to <strong>Layer Normalization</strong>, zwykle skracane do <strong>LayerNorm</strong>.</p>
+<p>Wektor tokenu może zawierać tysiące liczb. Podczas przechodzenia przez kolejne warstwy ich rozkład może się zmieniać:</p>
+<ul>
+<li>wartości mogą rosnąć;</li>
+<li>niektóre wymiary mogą zacząć dominować;</li>
+<li>kolejne warstwy mogą otrzymywać dane o niestabilnej skali.</li>
+</ul>
+<p>LayerNorm normalizuje reprezentację pojedynczego tokenu, aby utrzymywać jej wartości w bardziej kontrolowanym zakresie.</p>
+<p>Najważniejsze:</p>
+<blockquote>
+<p>LayerNorm działa na cechach wewnątrz reprezentacji tokenu, a nie przez przykłady całego batcha.</p>
+</blockquote>
+<p>To różni ją od Batch Normalization znanej z części sieci obrazowych.</p>
+<hr>
+</div></details><details class="lesson-section" id="s16"><summary><span class="section-counter">16</span><span>Co znaczy normalizacja?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Załóżmy uproszczony wektor tokenu:</p>
+<pre><code class="language-text">[2, 100, -30, 7]
+</code></pre>
+<p>LayerNorm:</p>
+<ol>
+<li>oblicza statystyki tego wektora;</li>
+<li>centruje i skaluje jego elementy;</li>
+<li>stosuje wyuczone parametry pozwalające modelowi dobrać odpowiednią końcową skalę.</li>
+</ol>
+<p>Nie chodzi o trwałe usunięcie różnic między cechami. Chodzi o zapewnienie bardziej stabilnego punktu wejścia dla kolejnej operacji.</p>
+<p>LayerNorm także ma parametry uczone podczas treningu.</p>
+<hr>
+</div></details><details class="lesson-section" id="s17"><summary><span class="section-counter">17</span><span>Gdzie umieszczamy LayerNorm?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Oryginalny transformer stosował normalizację po głównym podzespole i dodaniu residualu. Ten układ nazywa się często <strong>post-norm</strong>.</p>
+<p>W wielu współczesnych dużych modelach stosuje się <strong>pre-norm</strong>:</p>
+<pre><code class="language-text">x
+↓
+LayerNorm
+↓
+attention lub FFN
+↓
+dodanie do x
+</code></pre>
+<p>Dla dwóch części bloku można to zapisać:</p>
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mi>x</mi><mo>+</mo><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">Norm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_1=x+\operatorname{Attention}(\operatorname{Norm}(x))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">Attention</span></span><span class="mopen">(</span><span class="mop"><span class="mord mathrm">Norm</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">))</span></span></span></span></span></div>
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">Norm</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_2=x_1+\operatorname{FFN}(\operatorname{Norm}(x_1))</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mord mathrm">FFN</span></span><span class="mopen">(</span><span class="mop"><span class="mord mathrm">Norm</span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">))</span></span></span></span></span></div>
+<p>Pre-norm zwykle ułatwia stabilny trening bardzo głębokich modeli.</p>
+<p>Konkretne implementacje różnią się szczegółami. Często zamiast klasycznego LayerNorm spotkamy uproszczony <strong>RMSNorm</strong>. Funkcja architektoniczna pozostaje podobna: kontrolowanie skali reprezentacji.</p>
+<hr>
+</div></details><details class="lesson-section" id="s18"><summary><span class="section-counter">18</span><span>Skąd transformer zna kolejność tokenów?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Sam self-attention nie ma wbudowanego pojęcia pozycji.</p>
+<p>Bez dodatkowej informacji zdania:</p>
+<blockquote>
+<p>Pies ugryzł człowieka.</p>
+</blockquote>
+<blockquote>
+<p>Człowiek ugryzł psa.</p>
+</blockquote>
+<p>wyglądałyby jak podobny zbiór tokenów.</p>
+<p>Dlatego do modelu wprowadzamy informację o pozycji.</p>
+<p>W oryginalnym transformerze używano sinusoidalnego <strong>positional encoding</strong>, dodawanego do embeddingu tokenu:</p>
+<pre><code class="language-text">embedding tokenu
++
+reprezentacja jego pozycji
+=
+wejście transformera
+</code></pre>
+<p>Dzięki temu ten sam token na pozycji 3 i pozycji 50 otrzymuje różne wejście.</p>
+<hr>
+</div></details><details class="lesson-section" id="s19"><summary><span class="section-counter">19</span><span>Współczesne reprezentowanie pozycji</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Istnieje kilka podejść.</p>
+</div></details><details class="lesson-section" id="s20"><summary><span class="section-counter">20</span><span>Pozycje uczone</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Każda pozycja ma wyuczony embedding, podobnie jak token.</p>
+</div></details><details class="lesson-section" id="s21"><summary><span class="section-counter">21</span><span>Kodowanie sinusoidalne</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Pozycję opisują z góry określone fale o różnych częstotliwościach. Model może na ich podstawie rozpoznawać pozycje i względne odległości.</p>
+</div></details><details class="lesson-section" id="s22"><summary><span class="section-counter">22</span><span>RoPE</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W wielu współczesnych LLM-ach używa się <strong>Rotary Positional Embeddings</strong>. RoPE modyfikuje Query i Key tak, aby ich wzajemne dopasowanie zawierało informację o względnym położeniu tokenów.</p>
+<p>Na tym etapie najważniejsza jest wspólna idea:</p>
+<blockquote>
+<p>Attention mówi, które tokeny są powiązane, a mechanizm pozycyjny mówi, gdzie się znajdują względem siebie.</p>
+</blockquote>
+<hr>
+</div></details><details class="lesson-section" id="s23"><summary><span class="section-counter">23</span><span>Pełny przepływ przez model</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Dla modelu generującego tekst ogólny schemat wygląda tak:</p>
+<pre><code class="language-text">tekst
+↓
+tokenizacja
+↓
+token IDs
+↓
+embeddingi tokenów + informacja pozycyjna
+↓
+blok transformera 1
+  ├─ norm
+  ├─ masked multi-head self-attention
+  ├─ residual
+  ├─ norm
+  ├─ feed-forward network
+  └─ residual
+↓
+blok transformera 2
+↓
+...
+↓
+blok transformera N
+↓
+reprezentacja ostatniej pozycji
+↓
+logits dla całego słownika
+↓
+softmax / wybór następnego tokenu
+</code></pre>
+<p>W ten sposób elementy wcześniejszych lekcji łączą się w jeden model.</p>
+<hr>
+</div></details><details class="lesson-section" id="s24"><summary><span class="section-counter">24</span><span>Co dzieje się na kolejnych blokach?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Każdy blok otrzymuje po jednym wektorze dla każdej pozycji.</p>
+<p>Po przejściu przez attention i FFN nadal mamy:</p>
+<pre><code class="language-text">tyle samo pozycji
+×
+ten sam podstawowy rozmiar reprezentacji
+</code></pre>
+<p>Zmienia się treść wektorów, nie ich liczba.</p>
+<p>To umożliwia układanie bloków jeden na drugim bez ciągłego zmieniania interfejsu:</p>
+<pre><code class="language-csharp">Tensor output = transformerBlock(input);
+</code></pre>
+<p>Kształt wejścia i wyjścia pozostaje zgodny, co umożliwia również połączenia rezydualne.</p>
+<hr>
+</div></details><details class="lesson-section" id="s25"><summary><span class="section-counter">25</span><span>Dropout i regularyzacja</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Podczas treningu można jeszcze stosować <strong>dropout</strong> — losowe wyłączanie części aktywacji lub połączeń.</p>
+<p>Cel jest podobny do ograniczania nadmiernego dopasowania:</p>
+<blockquote>
+<p>Model nie powinien opierać rozwiązania wyłącznie na kilku konkretnych ścieżkach.</p>
+</blockquote>
+<p>Dropout działa podczas treningu, ale jest wyłączony podczas inferencji.</p>
+<p>W dużych współczesnych LLM-ach jego znaczenie i ustawienia zależą od skali danych oraz konkretnej architektury. Nie jest jednak elementem definiującym samą ideę transformera.</p>
+<hr>
+</div></details><details class="lesson-section" id="s26"><summary><span class="section-counter">26</span><span>Kontekst historyczny</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Transformery nie stały się skuteczne wyłącznie dzięki attention.</p>
+<p>Potrzebna była kombinacja:</p>
+<pre><code class="language-text">multi-head attention
++
+feed-forward network
++
+residual connections
++
+normalizacja
++
+informacja pozycyjna
+</code></pre>
+<p>Poszczególne idee istniały wcześniej:</p>
+<ul>
+<li>połączenia rezydualne spopularyzowały głębokie sieci ResNet;</li>
+<li>normalizacja stabilizowała trening;</li>
+<li>attention powstało w modelach sekwencyjnych;</li>
+<li>FFN było klasycznym elementem sieci neuronowych.</li>
+</ul>
+<p>Transformer połączył je w architekturę, którą można było:</p>
+<ul>
+<li>skutecznie trenować;</li>
+<li>wykonywać równolegle;</li>
+<li>układać w wiele warstw;</li>
+<li>skalować wraz ze sprzętem i ilością danych.</li>
+</ul>
+<hr>
+</div></details><details class="lesson-section" id="s27"><summary><span class="section-counter">27</span><span>Najważniejszy obraz mentalny</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Blok transformera wykonuje dwa rodzaje pracy:</p>
+<pre><code class="language-text">attention:
+„zbierz potrzebne informacje z innych pozycji”
+
+FFN:
+„przetwórz zebrane informacje wewnątrz każdej pozycji”
+</code></pre>
+<p>Residual mówi:</p>
+<pre><code class="language-text">„zachowaj stary stan i dodaj aktualizację”
+</code></pre>
+<p>Normalizacja mówi:</p>
+<pre><code class="language-text">„utrzymuj reprezentację w stabilnej skali”
+</code></pre>
+<p>Informacja pozycyjna mówi:</p>
+<pre><code class="language-text">„pamiętaj, gdzie token znajduje się w sekwencji”
+</code></pre>
+<p>Dopiero połączenie tych mechanizmów tworzy praktyczny blok transformera.</p>
+<hr>
+</div></details><details class="lesson-section" id="s28"><summary><span class="section-counter">28</span><span>Pytania kontrolne</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>1. Jaka jest różnica między rolą attention i FFN?</h4>
+<h4>2. Co daje połączenie rezydualne?</h4>
+<h4>3. Dlaczego potrzebujemy normalizacji?</h4>
+<h4>4. Po co transformerowi osobny mechanizm pozycyjny?</h4>
+</div></details><details class="lesson-section" id="s29"><summary><span class="section-counter">29</span><span>Odpowiedzi</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>1.</h4>
+<p>Attention wymienia informacje między różnymi pozycjami sekwencji. FFN przetwarza reprezentację każdego tokenu indywidualnie, używając tych samych wag na wszystkich pozycjach.</p>
+<h4>2.</h4>
+<p>Pozwala zachować dotychczasową reprezentację i nauczyć warstwę jedynie potrzebnej poprawki. Ułatwia również przepływ gradientu przez głęboki model.</p>
+<h4>3.</h4>
+<p>Aby kolejne podzespoły otrzymywały reprezentacje o bardziej stabilnej skali, co ułatwia trening wielu warstw.</p>
+<h4>4.</h4>
+<p>Ponieważ samo self-attention nie rozróżnia kolejności tokenów. Informacja pozycyjna pozwala modelować szyk i względne odległości.</p>
+<p>Następna lekcja: <strong>trzy rodziny transformerów — encoder-only, decoder-only i encoder–decoder oraz dlaczego współczesne LLM-y najczęściej wykorzystują architekturę decoder-only</strong>.</p>
+</div></details></div></section><section id="sources"><div class="kicker">LEKTURA UZUPEŁNIAJĄCA</div><h2>Źródła i dalsza nauka</h2><ul class="sources"><li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Vaswani i in. (2017): Attention Is All You Need ↗</a></li><li><a href="https://arxiv.org/abs/1607.06450" target="_blank" rel="noopener noreferrer">Ba, Kiros, Hinton (2016): Layer Normalization ↗</a></li></ul></section><nav class="prev-next" aria-label="Nawigacja lekcji"><a href="18.html"><small>← Poprzednia lekcja</small><b>Multi-head attention</b></a><a class="next" href="20.html"><small>Następna lekcja →</small><b>Trzy rodziny transformerów</b></a></nav></article></main><footer><div class="shell footer-inner"><b>AI OD ŚRODKA <span>+</span></b><span>Podręcznik techniczny · 2026 · bez reklam i analityki</span><a href="glossary.html">Słownik pojęć ↗</a></div></footer><dialog id="search-dialog"><form method="dialog" class="search-top"><h2>Szukaj w kursie</h2><button aria-label="Zamknij wyszukiwanie">×</button></form><input type="search" id="search-input" placeholder="np. gradient, maska, LSTM..." aria-label="Szukana fraza"><div id="search-results" aria-live="polite"></div></dialog></body></html>

@@ -1,0 +1,22 @@
+{
+"linear":["Goodfellow, Bengio, Courville (2016): Linear Algebra","https://www.deeplearningbook.org/contents/linear_algebra.html"],
+"numeric":["Goodfellow, Bengio, Courville (2016): Numerical Computation","https://www.deeplearningbook.org/contents/numerical.html"],
+"mlp":["Goodfellow, Bengio, Courville (2016): Deep Feedforward Networks","https://www.deeplearningbook.org/contents/mlp.html"],
+"optimization":["Goodfellow, Bengio, Courville (2016): Optimization for Training Deep Models","https://www.deeplearningbook.org/contents/optimization.html"],
+"backprop":["Dive into Deep Learning: Backpropagation","https://d2l.ai/chapter_multilayer-perceptrons/backprop.html"],
+"bengio":["Bengio i in. (2000): A Neural Probabilistic Language Model","https://papers.neurips.cc/paper/2000/hash/728f206c2a01bf572b5940d7d9a8fa4c-Abstract.html"],
+"bpe":["Sennrich i in. (2015): Neural Machine Translation of Rare Words with Subword Units","https://arxiv.org/abs/1508.07909"],
+"gpt2":["Radford i in. (2019): Language Models are Unsupervised Multitask Learners","https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf"],
+"adam":["Kingma, Ba (2014): Adam: A Method for Stochastic Optimization","https://arxiv.org/abs/1412.6980"],
+"adamw":["Loshchilov, Hutter (2017): Decoupled Weight Decay Regularization","https://arxiv.org/abs/1711.05101"],
+"rnn":["Goodfellow, Bengio, Courville (2016): Sequence Modeling: Recurrent and Recursive Nets","https://www.deeplearningbook.org/contents/rnn.html"],
+"lstm":["Hochreiter, Schmidhuber (1997): Long Short-Term Memory","https://doi.org/10.1162/neco.1997.9.8.1735"],
+"seq2seq":["Sutskever, Vinyals, Le (2014): Sequence to Sequence Learning with Neural Networks","https://arxiv.org/abs/1409.3215"],
+"bahdanau":["Bahdanau, Cho, Bengio (2014): Neural Machine Translation by Jointly Learning to Align and Translate","https://arxiv.org/abs/1409.0473"],
+"transformer":["Vaswani i in. (2017): Attention Is All You Need","https://arxiv.org/abs/1706.03762"],
+"layernorm":["Ba, Kiros, Hinton (2016): Layer Normalization","https://arxiv.org/abs/1607.06450"],
+"bert":["Devlin i in. (2018): BERT","https://arxiv.org/abs/1810.04805"],
+"t5":["Raffel i in. (2019): Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer","https://arxiv.org/abs/1910.10683"],
+"scheduled":["Bengio i in. (2015): Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks","https://arxiv.org/abs/1506.03099"],
+"pytorch":["PyTorch: CrossEntropyLoss (oficjalna dokumentacja)","https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html"]
+}

@@ -1,0 +1,106 @@
+wektor	Wektor	1	Uporządkowana lista liczb, np. [3,4], traktowana jak jeden obiekt. W AI liczby mogą reprezentować cechy tokenu, obrazu lub dokumentu. Liczba współrzędnych jest wymiarem.
+norma	Norma euklidesowa	1	Długość wektora: pierwiastek z sumy kwadratów współrzędnych. Norma [3,4] wynosi 5. Odległość dwóch wektorów to norma ich różnicy.
+dot-product	Iloczyn skalarny (dot product)	1	Suma iloczynów odpowiadających współrzędnych dwóch wektorów. Dla [1,2] i [3,4] to 11. Zależy od długości i kąta między nimi; jest podstawą attention.
+cosine	Cosine similarity	1	Iloczyn skalarny podzielony przez iloczyn norm dwóch niezerowych wektorów. Wynik −1 do 1 mówi o zgodności kierunków; 1 oznacza ten sam kierunek, 0 ortogonalność. Dla wektora zerowego jest niezdefiniowany.
+embedding	Embedding	6	Uczona reprezentacja dyskretnego obiektu w przestrzeni ciągłej. Token ID wybiera wiersz tabeli embeddingów; późniejsze warstwy budują reprezentacje zależne od kontekstu. Pojedyncza oś nie musi mieć czytelnego znaczenia.
+tensor	Tensor	2	W praktyce ML wielowymiarowy kontener wartości o określonym kształcie. Skalar ma zero osi, wektor jedną, macierz dwie, batch sekwencji może mieć trzy i więcej.
+macierz	Macierz	2	Prostokątna tablica liczb. Macierz wag o wymiarach m×n może mapować wektor n elementów na m-elementowy wynik, gdy stosujemy zapis kolumnowy Wx.
+macierz-mnozenie	Mnożenie macierzy	2	Łączenie transformacji lub batchowe operacje. Jeśli A ma m×n, a B n×p, AB ma m×p. Każdy element jest iloczynem skalarnym wiersza A z kolumną B.
+transpozycja	Transpozycja	2	Zamiana wierszy i kolumn: (Aᵀ)ᵢⱼ=Aⱼᵢ. Macierz 2×3 staje się 3×2; operacja pojawia się w backpropagation i QKᵀ.
+waga	Waga (weight)	3	Uczony współczynnik określający wpływ jednego wejścia na wynik transformacji. W macierzy W jest osobnym parametrem i dostaje osobny gradient.
+bias	Bias (wyraz wolny)	2	Dodawana do wyniku transformacji wartość, niezależna od wejścia. Pozwala przesuwać granicę aktywacji; np. y=wx+b. Nie mylić z biasem danych lub stronniczością modelu.
+parametr	Parametr	3	Wartość przechowywana w modelu i zwykle aktualizowana w treningu, np. waga, bias, embedding. Hyperparametr (np. learning rate) jest ustawieniem procesu, a nie zwykłą uczoną wagą.
+warstwa	Warstwa (layer)	2	Składnik sieci przekształcający reprezentację. Przykładowa warstwa gęsta używa W i b; cały transformer składa się z bloków zawierających kilka warstw/operacji.
+forward	Forward pass	3	Obliczenie predykcji od wejścia przez kolejne części sieci. W treningu potrzebne są również wartości pośrednie dla gradientów; sama inferencja nie aktualizuje wag.
+loss	Funkcja straty (loss)	3	Skalar określający, jak niezgodna jest predykcja z celem. MSE mierzy kwadrat błędu liczbowego, cross-entropy karze niskie prawdopodobieństwo prawdziwej klasy.
+pochodna	Pochodna	3	Lokalne tempo zmiany funkcji względem zmiennej. Dla f(x)=x² pochodna 2x mówi, jak niewielka zmiana x wpłynie na f przy danym x.
+pochodna-czastkowa	Pochodna cząstkowa	11	Zmiana funkcji wielu zmiennych względem jednej z nich, gdy pozostałe traktujemy jako stałe. ∂L/∂w₁ jest lokalną czułością straty na w₁.
+gradient	Gradient	3	Wektor lub tensor wszystkich pochodnych cząstkowych straty po parametrach. Każda waga ma odpowiednią wartość gradientu. Wskazuje lokalny kierunek wzrostu straty.
+learning-rate	Learning rate (krok uczenia)	3	Współczynnik η skalujący aktualizację parametru. Przy SGD w ← w − ηg. Zbyt duża wartość może destabilizować uczenie, zbyt mała spowolnić.
+gradient-descent	Gradient descent	3	Iteracyjna minimalizacja funkcji przez przesuwanie parametrów przeciwnie do gradientu. To metoda aktualizacji, nie obliczania samej pochodnej.
+neuron	Neuron	8	Podstawowa jednostka obliczeniowa: ważona suma wejść z biasem, po której opcjonalnie następuje funkcja aktywacji. Nie jest biologicznym neuronem, lecz operacją matematyczną.
+aktywacja	Aktywacja	4	Wartość po przekształceniu wejścia lub zastosowaniu funkcji aktywacji. W sieci oznacza też przejściowe wyniki przechowywane podczas wykonania.
+activation	Funkcja aktywacji	4	Nieliniowe przekształcenie wyniku neuronu lub warstwy. ReLU, sigmoid i tanh pozwalają modelować funkcje bardziej złożone od jednej transformacji afinicznej.
+relu	ReLU	4	max(0,x). Dla dodatnich wejść przekazuje wartość, dla ujemnych zwraca 0; pochodna poza zerem wynosi odpowiednio 1 lub 0. W zerze stosuje się umowną regułę backward.
+sigmoid	Sigmoid	4	Funkcja 1/(1+exp(-x)); mapuje liczby rzeczywiste do (0,1). Stosowana między innymi w bramkach LSTM. W skrajnych zakresach jej gradient jest mały.
+tanh	Tanh	15	Tangens hiperboliczny mapujący liczby rzeczywiste do (-1,1). Może reprezentować dodatnie i ujemne kandydaty stanu LSTM; pochodna maleje przy nasyceniu.
+nieliniowosc	Nieliniowość	4	Własność funkcji, której nie da się opisać samą transformacją liniową. Bez aktywacji nieliniowych złożenie warstw afinicznych pozostaje afiniczne.
+mlp	MLP (multilayer perceptron)	4	Sieć feed-forward z wieloma warstwami, zwykle gęstymi transformacjami i nieliniowościami. Nie ma połączeń rekurencyjnych między krokami czasu.
+dane-treningowe	Dane treningowe	5	Przykłady użyte do aktualizowania parametrów. Ich rozkład, jakość, duplikaty i sposób przygotowania wpływają na to, jakie wzorce model nauczy się przewidywać.
+generalizacja	Generalizacja	5	Zdolność działania na przykładach niewidzianych w treningu. Wysoka dokładność na samym zbiorze uczącym nie gwarantuje generalizacji.
+overfitting	Overfitting (przeuczenie)	5	Nadmierne dopasowanie do konkretnych przykładów uczących, kosztem nowych danych. Sygnałem może być malejąca strata treningowa przy rosnącej walidacyjnej.
+validation	Walidacja	5	Ocena modelu na odłożonym zbiorze bez aktualizacji wag. Niezależny zbiór testowy powinien pozostać oddzielony od wyboru hiperparametrów.
+token	Token	6	Jednostka, na którą tokenizer dzieli tekst. Może być pełnym słowem, częścią słowa, znakiem, bajtem albo specjalnym symbolem. Nie istnieje stała proporcja znaków do tokenów.
+tokenizer	Tokenizer	6	Algorytm zamiany tekstu w tokeny/identyfikatory oraz często odwrotnego dekodowania. Używa określonego słownika; różne modele mogą dzielić ten sam tekst inaczej.
+vocabulary	Vocabulary (słownik tokenów)	6	Zbiór jednostek rozpoznawanych przez tokenizer. Liczność V wyznacza np. liczbę wyjściowych logitów modelu językowego.
+token-id	Token ID	6	Numer tokenu w słowniku. To indeks, nie znaczenie ani pomiar podobieństwa; ID 100 nie jest semantycznie dwa razy większe od ID 50.
+one-hot	One-hot encoding	6	Reprezentacja kategorii wektorem o jednej jedynce i pozostałych zerach. Przy słowniku V ma długość V; w praktyce zwykle wystarczy przechowywać indeks.
+bpe	BPE (Byte Pair Encoding)	6	Rodzina algorytmów tworzących subword vocabulary przez iteracyjne łączenie częstych par jednostek. Szczegóły tokenizacji zależą od modelu, np. od tego, czy zaczyna od bajtów.
+oov	OOV (out of vocabulary)	6	Problem jednostek nieobecnych w ustalonym słowniku. Tokenizacja subword/bajtowa redukuje potrzebę zastępowania nieznanego słowa jednym symbolem UNK.
+conditional-probability	Prawdopodobieństwo warunkowe	7	P(B|A) oznacza prawdopodobieństwo B przy założeniu A. W modelu języka A to znany prefiks, B to konkretny następny token.
+ngram	N-gram	7	Sekwencja n kolejnych jednostek. Model n-gramowy przewiduje następny token na podstawie n−1 poprzednich, zwykle z wykorzystaniem zliczonych częstości i wygładzania.
+logit	Logit	7	Surowa, nienormalizowana ocena klasy przed softmaxem. Może przyjąć dowolną skończoną wartość. Różnice logitów określają relacje prawdopodobieństw.
+softmax	Softmax	7	Funkcja exp(zᵢ)/Σexp(zⱼ) tworząca rozkład prawdopodobieństwa: wartości dodatnie sumują się do 1. Aby uniknąć przepełnienia, odejmuje się maksimum logitów.
+cross-entropy	Cross-entropy (entropia krzyżowa)	21	Funkcja straty −Σqᵢln pᵢ między celem q a predykcją p. Dla etykiety one-hot upraszcza się do −ln prawdopodobieństwa prawdziwego tokenu.
+autoregression	Autoregresja	7	Generowanie sekwencji po jednym elemencie z warunkowaniem na wcześniejszych elementach. Kolejny krok może zależeć od własnego poprzedniego wyniku modelu.
+backprop	Backpropagation	11	Algorytm liczenia pochodnych w grafie obliczeń od straty w kierunku wcześniejszych operacji. Stosuje regułę łańcuchową i ponownie wykorzystuje wyniki pośrednie.
+chain-rule	Reguła łańcuchowa	9	Pochodna złożenia funkcji jest iloczynem pochodnych lokalnych. Gdy wpływ rozgałęzia się na wiele ścieżek, wkłady do tej samej zmiennej sumujemy.
+graf-obliczen	Graf obliczeń	9	Węzły opisują wartości i operacje, krawędzie zależności. Forward oblicza je w kolejności zależności, backward propaguje ich lokalne pochodne w odwrotnej kolejności.
+hidden-state	Stan ukryty (hidden state)	14	Wektor pośredniej reprezentacji informacji, np. hₜ RNN niosący kontekst przeszłości do następnego kroku. W transformerze także mówi się o stanach tokenów w warstwach.
+dense	Warstwa gęsta (dense)	10	Warstwa, w której każdy element wyjściowy może korzystać ze wszystkich elementów wejścia przez macierz wag. Nie oznacza braku maskowania w innych częściach modelu.
+shape	Shape (kształt tensora)	10	Liczba elementów wzdłuż kolejnych osi, np. [B,T,V] oznacza batch, pozycje i słownik. Zgodność shape jest podstawową kontrolą operacji macierzowych.
+outer-product	Iloczyn zewnętrzny	11	Dla dwóch wektorów u (m) i v (n), macierz uvᵀ ma m×n, a jej element to uᵢvⱼ. Tak powstaje gradient macierzy wag warstwy dla pojedynczej próbki.
+autodiff	Automatic differentiation	11	Automatyczne wyznaczanie pochodnych programu na podstawie jego operacji. Reverse-mode autodiff oblicza wiele gradientów od jednego skalarnego wyjścia.
+batch	Batch	12	Zbiór przykładów przetwarzanych razem. W praktyce często chodzi o mini-batch, a rozmiar batcha może oznaczać przykłady, sekwencje lub liczbę ważnych tokenów.
+mini-batch	Mini-batch	12	Część zbioru danych przetwarzana w jednym pakiecie. Gradient średniej straty mini-batcha jest estymatorem gradientu całości przy odpowiednim próbkowaniu.
+epoch	Epoch (epoka)	12	Jedno przejście przez zdefiniowany zbiór treningowy. W wielkim pretreningu praktyczniejsze może być liczenie tokenów lub kroków, szczególnie gdy strumień danych się zmienia.
+step	Step (krok optymalizacji)	12	Jedna aktualizacja parametrów przez optimizer. Nie musi odpowiadać jednemu fizycznemu batchowi, gdy gradienty są akumulowane.
+sgd	SGD	12	Stochastic Gradient Descent: wykonywanie kroków przeciwnie do estymowanego gradientu z próbek lub mini-batchy; od pełnego gradientu różni go próbkowanie.
+gradient-accumulation	Gradient accumulation	12	Zbieranie gradientów z kilku mikrobatchy przed jednym krokiem optimizera. Przy prawidłowym ważeniu naśladuje większy batch bez konieczności trzymania wszystkich aktywacji naraz.
+optimizer	Optimizer	13	Algorytm aktualizacji parametrów na podstawie gradientów, często z dodatkowymi stanami. Przykłady: SGD, momentum, AdamW. Nie to samo co loss i backward.
+momentum	Momentum	13	Mechanizm wygładzania gradientów przy wykorzystaniu historii kierunku aktualizacji. Może zmniejszać oscylację przy zaszumionych gradientach.
+adagrad	AdaGrad	13	Metoda adaptacyjnego kroku uczenia dzieląca aktualizację przez funkcję sumy wcześniejszych kwadratów gradientów. Długie narastanie tej sumy może zbyt mocno zmniejszać kroki.
+rmsprop	RMSProp	13	Adaptacyjny optimizer wykorzystujący wykładniczą średnią kwadratów gradientów zamiast stale narastającej sumy, aby skala kroku odzwierciedlała nowsze gradienty.
+adam	Adam	13	Optimizer łączący wykładnicze średnie gradientów i ich kwadratów oraz korekcję obciążenia początkowego. Skaluje kroki per parametr.
+adamw	AdamW	13	Wariant Adama oddzielający weight decay od aktualizacji adaptacyjnej, co ma znaczenie, gdy parametry mają różne skale gradientów.
+weight-decay	Weight decay	13	Mechanizm regularizacji zmniejszający parametry podczas treningu, np. przez mnożenie przez współczynnik bliski 1. W AdamW jest odseparowany od gradientowej aktualizacji.
+sekwencja	Sekwencja	14	Uporządkowany ciąg elementów. W przeciwieństwie do zbioru kolejność ma znaczenie, np. „pies ugryzł człowieka” nie jest tym samym co odwrotna kolejność.
+rnn	RNN (Recurrent Neural Network)	14	Sieć rekurencyjna, która przetwarza xₜ wraz ze stanem z poprzedniego kroku. Parametry powtarzają się w czasie, a stan przekazuje kontekst.
+bptt	Backpropagation Through Time	14	Backpropagation przez rozwinięte w czasie obliczenia RNN. Uwzględnia wpływ wspólnej wagi na wiele kroków.
+vanishing-gradient	Zanikający gradient	14	Problem, gdy wielokrotne mnożenie przez małe pochodne powoduje bardzo małe gradienty wcześniejszych części sieci. Utrudnia uczenie odległych zależności.
+exploding-gradient	Eksplodujący gradient	14	Gdy wielokrotne przekształcenia powodują bardzo duże gradienty, aktualizacje mogą stać się niestabilne. Gradient clipping może ograniczyć ich normę.
+lstm	LSTM	15	Long Short-Term Memory: wariant RNN z osobnym stanem pamięci i bramkami, które mogą zachowywać, zapisywać i odczytywać informację.
+cell-state	Cell state	15	Stan pamięci cₜ LSTM. Jest aktualizowany przez selektywne zachowanie starej wartości i dodanie kandydata; pomaga przekazać informację przez długie sekwencje.
+gate	Bramka (gate)	15	Wektor wartości od 0 do 1 regulujący, ile informacji przepłynie dalej. Element-wise multiplication oznacza osobną decyzję dla każdej współrzędnej.
+encoder	Encoder	16	Część modelu zamieniająca wejście na reprezentacje. Może czytać kompletne źródło, którego stany zostaną wykorzystane przez inną część sieci.
+decoder	Decoder	16	Część modelu generująca wynik. W klasycznym autoregresyjnym transformerze ma causal self-attention; w encoder-decoder może dodatkowo korzystać ze stanów źródła.
+seq2seq	Sequence-to-sequence	16	Zadanie lub architektura przetwarzająca jedną sekwencję w drugą (np. tłumaczenie). Wejście i wyjście mogą mieć różne długości.
+attention	Attention	16	Mechanizm ważonego pobierania informacji z dostępnych stanów. Wagi uwagi są zależne od danych; zwykle normalizowane przez softmax.
+context-vector	Wektor kontekstu	16	Wynik zsumowania stanów lub wektorów Value według wag attention. Zawiera informację istotną dla aktualnego zapytania.
+self-attention	Self-attention	17	Attention, w którym Query, Key i Value powstają z tej samej sekwencji. Umożliwia przekazywanie informacji między pozycjami w ramach warstwy.
+query	Query (Q)	17	Wektor reprezentujący, jakiej informacji potrzebuje dana pozycja w attention. Zwykle jest wyuczoną liniową projekcją jej aktualnego stanu.
+key	Key (K)	17	Wektor opisujący dopasowanie konkretnej pozycji do Query. Skalar Q·K tworzy ocenę relacji przed normalizacją.
+value	Value (V)	17	Wektor zawierający informację, którą pozycja wnosi do wyniku attention. Wagi pochodzą z dopasowania Q/K, ale agregowane są V.
+attention-score	Attention score	17	Surowa ocena zgodności Query z Key, np. Q·K/√d_k. Dopiero softmax (po maskowaniu) zamienia rząd ocen na wagi uwagi.
+causal-mask	Causal mask	20	Maska blokująca w autoregresyjnym decoderze dostęp do przyszłych pozycji. Typowo dodaje −∞ do zabronionej oceny przed softmaxem. Nie jest etykietą treningową.
+cross-attention	Cross-attention	16	Attention pomiędzy sekwencjami: Query z jednego strumienia, Key/Value z drugiego. Przykład to decoder tłumaczenia odczytujący stany encodera.
+multi-head	Multi-head attention	18	Kilka głów attention z różnymi projekcjami Q/K/V. Każda może uczyć się innego przekształcenia; ich wyniki są łączone i rzutowane dalej.
+head	Głowa	18	W kontekście attention równoległy tor z własnymi Q/K/V. Głowica wyjściowa (output head) to inne pojęcie: część sieci zamieniająca reprezentację w logits lub klasę.
+concat	Konkatenacja	18	Łączenie wektorów przez dopisanie współrzędnych, np. [1,2] i [3] tworzą [1,2,3]. W multi-head łączy wyniki wielu głów.
+projection	Projekcja liniowa	17	Wyuczona transformacja macierzowa zmieniająca reprezentację na potrzebną przestrzeń, np. z d_model do d_k. Nie musi być ortogonalną projekcją w sensie geometrii.
+d-model	d_model	19	Szerokość podstawowej reprezentacji tokenu w bloku transformera. Typowo jest zachowana między blokami, aby można było dodawać residual.
+transformer	Transformer	19	Architektura sieci oparta na attention, przetwarzaniu pozycji przez FFN, połączeniach residual, normalizacji oraz mechanizmie pozycji. Może być użyta z różnymi celami treningowymi.
+ffn	FFN (Feed-Forward Network)	19	W bloku transformera mała sieć stosowana do każdej pozycji osobno, zwykle rozszerzająca wymiar, stosująca nieliniowość i powracająca do d_model.
+residual	Residual connection	19	Połączenie dodające wejście do przekształconego wyjścia, y=x+F(x). Ułatwia zachowanie informacji i przepływ gradientów przy głębokiej architekturze.
+layernorm	Layer normalization	19	Normalizacja cech wewnątrz reprezentacji, np. przez odjęcie średniej i skalowanie według odchylenia z epsilon, następnie uczone skale/przesunięcia. Inna niż batch normalization.
+positional-encoding	Kodowanie pozycji	19	Informacja o kolejności tokenów; bez niej samo symetryczne self-attention nie rozróżnia odpowiednio położenia. Istnieją m.in. kodowania absolutne i względne, RoPE.
+encoder-decoder	Encoder-decoder	20	Model z osobną reprezentacją źródła i autoregresyjnym torem docelowym połączonym cross-attention. Dobry wzorzec np. dla tłumaczenia.
+mlm	Masked Language Modeling	20	Cel treningowy polegający na odtwarzaniu zmienionych/ukrytych tokenów z otaczającego kontekstu. To nie samo maskowanie przyszłych pozycji w decoderze.
+kv-cache	KV cache	20	Pamięć wcześniej obliczonych Key i Value dla poszczególnych warstw w generowaniu autoregresyjnym, pozwalająca nie przeliczać poprzednich projekcji przy każdym kroku. Zużywa pamięć wraz z kontekstem.
+self-supervised	Samonadzorowanie	21	Tworzenie celów treningowych automatycznie z samych danych, np. po przesunięciu sekwencji o jeden token. Etykieta nie jest wymyślana przez człowieka, ale nadal istnieje jako cel.
+teacher-forcing	Teacher forcing	21	W treningu sekwencji model korzysta z prawdziwej wcześniejszej historii z danych, nie z własnych przewidywań. Umożliwia równoległe liczenie pozycji przy causal mask transformera.
+perplexity	Perplexity	21	Exp średniej ujemnej log-wiarygodności tokenów. Intuicyjna skala niepewności, nie dosłowna liczba wyborów. Porównania wymagają porównywalnych jednostek tokenizacji i danych.
+exposure-bias	Exposure bias	21	Rozbieżność między historią prawdziwych tokenów podczas treningu teacher forcing a historią własnych tokenów podczas generowania. Błędy mogą zmieniać późniejszy kontekst.
+inference	Inferencja	7	Wykonywanie wytrenowanego modelu bez standardowej aktualizacji wag. W modelu autoregresyjnym obejmuje kolejne kroki wyboru tokenu; nie jest tym samym co trening.
+padding	Padding	21	Sztuczne uzupełnienie długości sekwencji, aby umieścić je w jednym tensorze batcha. Maska może wyłączyć padding z attention i straty.
+logsumexp	LogSumExp	21	ln(Σexp(zᵢ)), stabilnie liczone jako maksimum plus log sumy eksponent różnic. Umożliwia liczenie cross-entropy z logits bez bezpośredniego exp ogromnych wartości.

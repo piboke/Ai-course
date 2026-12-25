@@ -1,0 +1,320 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Dlaczego pojedynczy wektor źródła był wąskim gardłem i jak attention umożliwiło dostęp do wielu stanów."><meta name="theme-color" content="#222b36"><title>Encoder–decoder i narodziny attention | AI od środka</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script defer src="assets/search-index.js"></script><script defer src="assets/app.js"></script></head><body data-lesson="16"><a class="skip" href="#main">Przejdź do treści</a><header class="header"><div class="shell header-inner"><a class="brand" href="index.html"><span class="brandmark">AI<span>+</span></span><span><b>AI OD ŚRODKA</b><small>OD WEKTORA DO LLM</small></span></a><nav aria-label="Menu główne"><a href="index.html">Program kursu</a><a href="glossary.html">Słownik</a><a href="laboratorium.html">Laboratorium</a></nav><button class="search-trigger" type="button" aria-label="Szukaj w kursie">⌕ <span>Szukaj</span></button></div></header><main id="main" class="shell layout"><aside class="sidebar"><details class="mobile-menu"><summary>Spis lekcji <span>+</span></summary><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" ><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" aria-current="page"><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" ><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" ><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></details><div class="desktop-nav"><div class="nav-head"><span class="kicker">Program kursu</span><span data-progress>0 / 21</span></div><div class="progressbar"><i data-progress-bar></i></div><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" ><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" aria-current="page"><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" ><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" ><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></div></aside><article class="lesson"><div class="breadcrumb"><a href="index.html">Program</a><span>/</span><span>Sekwencje i attention</span></div><div class="lesson-hero"><p class="kicker"><i class="dot"></i> LEKCJA 16 / 21</p><h1>Encoder–decoder i narodziny attention<span>.</span></h1><p class="lead">Dlaczego pojedynczy wektor źródła był wąskim gardłem i jak attention umożliwiło dostęp do wielu stanów.</p><div class="meta"><span>13–18 min · pełna lekcja</span><button class="outline" type="button" data-mark="16">Oznacz jako ukończoną</button></div></div><div class="quicknav"><a href="#overview">01 · Intuicja</a><a href="#definitions">02 · Definicje</a><a href="#deep">03 · Mechanizm i obliczenia</a><a href="#sources">04 · Źródła</a></div><section id="overview" class="overview"><div class="kicker">POZIOM 1 / ZROZUM IDEĘ</div><h2>O co w tym chodzi?</h2><div class="info-grid"><div><h3>Dlaczego?</h3><p>Tłumaczenie ma osobne wejście i wyjście o różnych długościach. Przekazanie całego znaczenia w jednym wektorze utrudnia zachowanie szczegółów długiego źródła.</p></div><div><h3>Jak?</h3><p>Encoder tworzy stany dla pozycji. Decoder przy każdym kroku wyznacza ich przydatność, normalizuje oceny i sumuje stany adekwatne do bieżącej predykcji.</p></div></div><div class="example"><div class="kicker">PRZYKŁAD NA LICZBACH</div><p>Przy trzech stanach źródła i wagach [0,1;0,7;0,2] wektor kontekstu to ważona suma tych stanów. Każdy krok dekodera może użyć innych wag.</p></div><p class="related">Potrzebujesz kontekstu? <a href="15.html">Lekcja 15 · LSTM: pamięć z bramkami ↗</a></p></section><section id="definitions"><div class="kicker">POZIOM 2 / POJĘCIA</div><h2>Zanim przejdziesz dalej</h2><div class="term-grid"><a class="term-card" href="glossary.html#encoder"><b>Encoder</b><span>Część modelu zamieniająca wejście na reprezentacje. Może czytać kompletne źródło, którego stany zostaną wykorzystane przez inną część sieci.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#decoder"><b>Decoder</b><span>Część modelu generująca wynik. W klasycznym autoregresyjnym transformerze ma causal self-attention; w encoder-decoder może dodatkowo korzystać ze stanów źródła.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#seq2seq"><b>Sequence-to-sequence</b><span>Zadanie lub architektura przetwarzająca jedną sekwencję w drugą (np. tłumaczenie). Wejście i wyjście mogą mieć różne długości.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#attention"><b>Attention</b><span>Mechanizm ważonego pobierania informacji z dostępnych stanów. Wagi uwagi są zależne od danych; zwykle normalizowane przez softmax.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#context-vector"><b>Wektor kontekstu</b><span>Wynik zsumowania stanów lub wektorów Value według wag attention. Zawiera informację istotną dla aktualnego zapytania.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#softmax"><b>Softmax</b><span>Funkcja exp(zᵢ)/Σexp(zⱼ) tworząca rozkład prawdopodobieństwa: wartości dodatnie sumują się do 1. Aby uniknąć przepełnienia, odejmuje się maksimum logitów.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#cross-attention"><b>Cross-attention</b><span>Attention pomiędzy sekwencjami: Query z jednego strumienia, Key/Value z drugiego. Przykład to decoder tłumaczenia odczytujący stany encodera.</span><small>Definicja ↗</small></a></div><p><a class="text-link" href="glossary.html">Pełny słownik pojęć ↗</a></p></section><section id="deep"><div class="kicker">POZIOM 3 / PEŁNA LEKCJA</div><div class="section-head"><div><h2>Mechanizm i obliczenia</h2><p>Rozwiń interesujący Cię fragment lub przeczytaj całość. Wzory, kod i ćwiczenia są w środku.</p></div><button id="expand-all" class="outline" type="button">Rozwiń wszystko +</button></div><div class="details-list"><details class="lesson-section" id="s1"><summary><span class="section-counter">01</span><span>Krótki recap</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Poznaliśmy dwa sposoby przetwarzania sekwencji:</p>
+<ul>
+<li><strong>RNN</strong> przekazuje między krokami jeden stan ukryty;</li>
+<li><strong>LSTM</strong> dodaje kontrolowaną pamięć i bramki, dzięki czemu łatwiej zachowuje ważne informacje.</li>
+</ul>
+<p>Nadal obowiązuje jednak podstawowy schemat:</p>
+<pre><code class="language-text">token 1 → stan 1
+token 2 → stan 2
+token 3 → stan 3
+...
+</code></pre>
+<p>Każdy kolejny stan jest podsumowaniem wszystkiego, co model przeczytał wcześniej.</p>
+<p>To wystarcza do sklasyfikowania zdania. Co jednak, jeśli wejściem i wynikiem są dwie różne sekwencje — na przykład zdanie po polsku i jego tłumaczenie po angielsku?</p>
+<hr>
+</div></details><details class="lesson-section" id="s2"><summary><span class="section-counter">02</span><span>Problem: sekwencja na wejściu i sekwencja na wyjściu</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W tłumaczeniu nie mamy prostego mapowania:</p>
+<pre><code class="language-text">jeden przykład → jedna etykieta
+</code></pre>
+<p>Mamy:</p>
+<pre><code class="language-text">sekwencja wejściowa → inna sekwencja wyjściowa
+</code></pre>
+<p>Co więcej:</p>
+<ul>
+<li>sekwencje mogą mieć różną długość;</li>
+<li>szyk wyrazów może się zmieniać;</li>
+<li>jeden token może odpowiadać kilku tokenom;</li>
+<li>znaczenie fragmentu zależy od całego kontekstu.</li>
+</ul>
+<p>Przykład:</p>
+<pre><code class="language-text">PL: Nie mam dziś czasu.
+EN: I don&#39;t have time today.
+</code></pre>
+<p>Nie możemy po prostu tłumaczyć tokenu po tokenie w tej samej kolejności.</p>
+<hr>
+</div></details><details class="lesson-section" id="s3"><summary><span class="section-counter">03</span><span>Encoder–decoder: dwa modele o różnych zadaniach</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Pierwszym przełomowym rozwiązaniem był układ <strong>encoder–decoder</strong>, nazywany też <strong>sequence-to-sequence</strong> lub <strong>seq2seq</strong>.</p>
+<p>Składa się z dwóch części.</p>
+<h4>Encoder</h4>
+<p>Czyta całą sekwencję wejściową i buduje jej reprezentację.</p>
+<pre><code class="language-text">„Nie” → „mam” → „dziś” → „czasu”
+                              ↓
+                    reprezentacja zdania
+</code></pre>
+<h4>Decoder</h4>
+<p>Na podstawie tej reprezentacji generuje sekwencję wynikową:</p>
+<pre><code class="language-text">reprezentacja zdania
+        ↓
+„I” → „don&#39;t” → „have” → „time” → „today”
+</code></pre>
+<p>Programistycznie przypomina to dwa komponenty:</p>
+<pre><code class="language-csharp">Context context = encoder.Encode(sourceSequence);
+Sequence result = decoder.Generate(context);
+</code></pre>
+<p>W klasycznych rozwiązaniach oba komponenty były zwykle zbudowane z RNN, LSTM albo GRU.</p>
+<hr>
+</div></details><details class="lesson-section" id="s4"><summary><span class="section-counter">04</span><span>Jak encoder kompresuje zdanie?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Encoder czyta tokeny po kolei. Po każdym tworzy nowy hidden state:</p>
+<pre><code class="language-text">x₁ → h₁
+x₂ → h₂
+x₃ → h₃
+x₄ → h₄
+</code></pre>
+<p>Ostatni stan <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">h_4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">h</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> powinien zawierać podsumowanie całego zdania.</p>
+<p>Ten końcowy stan jest przekazywany decoderowi jako <strong>context vector</strong> — wektor kontekstu.</p>
+<p>Schemat wygląda więc tak:</p>
+<pre><code class="language-text">całe zdanie wejściowe
+        ↓
+encoder
+        ↓
+jeden wektor kontekstu
+        ↓
+decoder
+        ↓
+całe zdanie wynikowe
+</code></pre>
+<p>To elegancka architektura: wejście może mieć jedną długość, wyjście inną, a obie strony są połączone przez reprezentację o stałym rozmiarze.</p>
+<p>I właśnie ten stały rozmiar stał się problemem.</p>
+<hr>
+</div></details><details class="lesson-section" id="s5"><summary><span class="section-counter">05</span><span>Wąskie gardło jednego wektora</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Wyobraź sobie tłumacza, który:</p>
+<ol>
+<li>czyta kilka stron tekstu,</li>
+<li>nie może robić notatek,</li>
+<li>po przeczytaniu dostaje jedną małą kartkę,</li>
+<li>zapisuje na niej streszczenie,</li>
+<li>oddaje oryginał,</li>
+<li>dopiero wtedy zaczyna tłumaczyć.</li>
+</ol>
+<p>Tak działał wczesny encoder–decoder.</p>
+<p>Decoder nie miał dostępu do całej sekwencji wejściowej. Otrzymywał tylko końcowy stan encodera.</p>
+<p>Krótkie zdania można skompresować do takiej reprezentacji względnie skutecznie. Przy dłuższych:</p>
+<ul>
+<li>szczegóły giną,</li>
+<li>początek zdania jest słabiej reprezentowany;</li>
+<li>model musi zmieścić składnię, znaczenie i zależności w jednym wektorze;</li>
+<li>jakość tłumaczenia spada.</li>
+</ul>
+<p>LSTM poprawiło jakość samej pamięci, ale nie usunęło architektonicznego wąskiego gardła.</p>
+<hr>
+</div></details><details class="lesson-section" id="s6"><summary><span class="section-counter">06</span><span>Drugi problem: decoder potrzebuje różnych informacji w różnych momentach</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Podczas generowania każdego tokenu tłumaczenia istotny jest inny fragment źródła.</p>
+<p>Dla zdania:</p>
+<blockquote>
+<p>Czerwony samochód stoi przed starym domem.</p>
+</blockquote>
+<p>Podczas generowania:</p>
+<ul>
+<li>„red” najważniejsze są „czerwony” i „samochód”;</li>
+<li>„stands” — „stoi”;</li>
+<li>„in front of” — „przed”;</li>
+<li>„old house” — „starym domem”.</li>
+</ul>
+<p>Jedna niezmienna reprezentacja całego zdania nie pozwala decoderowi powiedzieć:</p>
+<blockquote>
+<p>Teraz potrzebuję przede wszystkim informacji z pozycji 5, a za chwilę z pozycji 2.</p>
+</blockquote>
+<p>Tak narodziła się idea <strong>attention</strong>.</p>
+<hr>
+</div></details><details class="lesson-section" id="s7"><summary><span class="section-counter">07</span><span>Attention: nie kompresuj wszystkiego do jednego wektora</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Zamiast zachowywać tylko ostatni stan encodera, zachowujemy wszystkie jego stany:</p>
+<pre><code class="language-text">h₁, h₂, h₃, h₄, ...
+</code></pre>
+<p>Można myśleć o nich jako o kontekstowych notatkach dotyczących kolejnych miejsc w zdaniu.</p>
+<p>Podczas generowania każdego tokenu decoder:</p>
+<ol>
+<li>sprawdza wszystkie stany encodera;</li>
+<li>ocenia, które są teraz najbardziej istotne;</li>
+<li>przypisuje im wagi;</li>
+<li>tworzy z nich bieżący wektor kontekstu;</li>
+<li>używa go do wygenerowania następnego tokenu.</li>
+</ol>
+<p>Czyli nie istnieje już jeden kontekst dla całego tłumaczenia.</p>
+<pre><code class="language-text">kontekst dla pierwszego tokenu
+kontekst dla drugiego tokenu
+kontekst dla trzeciego tokenu
+...
+</code></pre>
+<p>Każdy krok decodera może „patrzeć” na inne fragmenty wejścia.</p>
+<hr>
+</div></details><details class="lesson-section" id="s8"><summary><span class="section-counter">08</span><span>Wagi attention</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Załóżmy, że encoder przetworzył zdanie:</p>
+<blockquote>
+<p>Kot siedzi na parapecie.</p>
+</blockquote>
+<p>Decoder ma właśnie wygenerować angielskie słowo <code>windowsill</code>.</p>
+<p>Może przypisać stanom encodera takie znaczenie:</p>
+<table>
+<thead>
+<tr>
+<th>Token wejściowy</th>
+<th align="right">Waga</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kot</td>
+<td align="right">0,03</td>
+</tr>
+<tr>
+<td>siedzi</td>
+<td align="right">0,05</td>
+</tr>
+<tr>
+<td>na</td>
+<td align="right">0,12</td>
+</tr>
+<tr>
+<td>parapecie</td>
+<td align="right">0,80</td>
+</tr>
+</tbody></table>
+<p>Wagi sumują się do 1. Model tworzy kontekst będący ważoną kombinacją wszystkich stanów, ale największy wpływ ma <code>parapecie</code>.</p>
+<p>Przy generowaniu <code>cat</code> rozkład mógłby wyglądać inaczej:</p>
+<table>
+<thead>
+<tr>
+<th>Token wejściowy</th>
+<th align="right">Waga</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kot</td>
+<td align="right">0,91</td>
+</tr>
+<tr>
+<td>siedzi</td>
+<td align="right">0,04</td>
+</tr>
+<tr>
+<td>na</td>
+<td align="right">0,02</td>
+</tr>
+<tr>
+<td>parapecie</td>
+<td align="right">0,03</td>
+</tr>
+</tbody></table>
+<p>Model nie wybiera więc zawsze jednego tokenu. Może korzystać z kilku pozycji jednocześnie.</p>
+<hr>
+</div></details><details class="lesson-section" id="s9"><summary><span class="section-counter">09</span><span>Skąd model zna właściwe wagi?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Decoder ma swój bieżący stan, który reprezentuje między innymi:</p>
+<ul>
+<li>co już wygenerował;</li>
+<li>czego prawdopodobnie potrzebuje dalej.</li>
+</ul>
+<p>Mechanizm attention porównuje ten stan z każdym stanem encodera i nadaje każdemu wynik dopasowania.</p>
+<pre><code class="language-text">bieżąca potrzeba decodera
+            ×
+stan poszczególnego miejsca wejścia
+            ↓
+ocena istotności
+</code></pre>
+<p>Oceny są następnie normalizowane, zazwyczaj za pomocą softmaxu, aby utworzyć wagi sumujące się do 1.</p>
+<p>Najważniejsze nie jest teraz równanie, lecz przepływ:</p>
+<pre><code class="language-text">decoder pyta:
+„który fragment wejścia jest mi teraz najbardziej potrzebny?”
+
+attention odpowiada:
+„głównie ten, częściowo tamten, reszta ma małe znaczenie”
+</code></pre>
+<p>Cały mechanizm jest różniczkowalny. Nie trzeba ręcznie oznaczać, które słowo odpowiada któremu. Model może nauczyć się tych powiązań przez backpropagation.</p>
+<hr>
+</div></details><details class="lesson-section" id="s10"><summary><span class="section-counter">10</span><span>Attention jako miękkie wyszukiwanie</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Dobrą analogią jest wyszukiwarka działająca na pamięci encodera.</p>
+<p>Encoder tworzy kolekcję reprezentacji:</p>
+<pre><code class="language-text">[
+  reprezentacja pozycji 1,
+  reprezentacja pozycji 2,
+  reprezentacja pozycji 3,
+  ...
+]
+</code></pre>
+<p>Decoder wysyła zapytanie wynikające ze swojego aktualnego stanu. Attention zwraca ważoną kombinację najlepiej dopasowanych elementów.</p>
+<p>Nie jest to wyszukiwanie identycznego tekstu ani klasyczne zapytanie do bazy danych. Dopasowanie jest wyuczone i odbywa się w przestrzeni wektorowej.</p>
+<p>Ta analogia stanie się jeszcze ważniejsza przy pojęciach:</p>
+<ul>
+<li>query,</li>
+<li>key,</li>
+<li>value.</li>
+</ul>
+<p>Na razie wystarczy rozumieć attention jako:</p>
+<blockquote>
+<p>wyuczony, dynamiczny dostęp do zbioru reprezentacji.</p>
+</blockquote>
+<hr>
+</div></details><details class="lesson-section" id="s11"><summary><span class="section-counter">11</span><span>Co attention naprawiło?</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>Usunęło jedno wąskie gardło</h4>
+<p>Decoder nie musi polegać wyłącznie na końcowym stanie encodera. Może wracać do wszystkich zapisanych reprezentacji wejścia.</p>
+<h4>Skróciło drogę informacji</h4>
+<p>Informacja z początku zdania nie musi już przetrwać wyłącznie przez długi łańcuch stanów aż do końca encodera, a następnie przez kolejne kroki decodera.</p>
+<p>Decoder może sięgnąć bezpośrednio do reprezentacji wcześniejszej pozycji.</p>
+<h4>Poprawiło interpretowalność</h4>
+<p>Wagi attention można przedstawić jako mapę pokazującą, na które fragmenty wejścia model zwracał uwagę przy generowaniu poszczególnych fragmentów wyjścia.</p>
+<p>Trzeba jednak uważać: taka mapa nie jest pełnym wyjaśnieniem decyzji modelu. Pokazuje przepływ uwagi, ale nie całą przyczynowość obliczeń.</p>
+<hr>
+</div></details><details class="lesson-section" id="s12"><summary><span class="section-counter">12</span><span>Co pozostało nierozwiązane?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Wczesny attention nadal działał na encoderze i decoderze opartych na RNN lub LSTM.</p>
+<p>To oznaczało, że encoder nadal musiał policzyć:</p>
+<pre><code class="language-text">h₁ przed h₂
+h₂ przed h₃
+h₃ przed h₄
+</code></pre>
+<p>Decoder również generował kolejne stany sekwencyjnie.</p>
+<p>Attention poprawił dostęp do informacji, ale nie usunął głównego ograniczenia wydajności:</p>
+<blockquote>
+<p>Tokeny nadal były przetwarzane krok po kroku.</p>
+</blockquote>
+<p>W tym momencie pojawiło się pytanie:</p>
+<blockquote>
+<p>Skoro attention potrafi bezpośrednio łączyć odległe pozycje, czy w ogóle potrzebujemy rekurencji?</p>
+</blockquote>
+<p>To pytanie prowadzi bezpośrednio do transformera.</p>
+<hr>
+</div></details><details class="lesson-section" id="s13"><summary><span class="section-counter">13</span><span>Ważne rozróżnienie: attention nie powstało razem z transformerem</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Attention pojawiło się wcześniej jako dodatek do modeli RNN encoder–decoder.</p>
+<p>Historyczna kolejność była taka:</p>
+<pre><code class="language-text">RNN/LSTM encoder–decoder
+        ↓
+problem: jednozdaniowy kontekst w jednym wektorze
+        ↓
+attention
+dynamiczny dostęp decodera do wszystkich stanów encodera
+        ↓
+problem: RNN nadal wymusza obliczenia krok po kroku
+        ↓
+transformer
+architektura oparta głównie na attention, bez rekurencji
+</code></pre>
+<p>Transformer nie wynalazł samej idei attention. Pokazał, że można uczynić ją głównym mechanizmem całej architektury.</p>
+<hr>
+</div></details><details class="lesson-section" id="s14"><summary><span class="section-counter">14</span><span>Kontekst historyczny</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Klasyczne modele seq2seq z encoderem i decoderem opartymi na RNN zdobyły znaczenie około 2014 roku.</p>
+<p>Również w 2014 roku Dzmitry Bahdanau, Kyunghyun Cho i Yoshua Bengio zaproponowali mechanizm attention dla tłumaczenia maszynowego. Model uczył się dynamicznie wybierać fragmenty zdania źródłowego potrzebne przy generowaniu tłumaczenia.</p>
+<p>W 2017 roku publikacja <strong>Attention Is All You Need</strong> usunęła rekurencję z głównej ścieżki i wprowadziła architekturę transformera.</p>
+<p>Przejście nie wyglądało więc:</p>
+<pre><code class="language-text">LSTM → nagle ChatGPT
+</code></pre>
+<p>Tylko:</p>
+<pre><code class="language-text">RNN
+→ LSTM
+→ encoder–decoder
+→ attention dodane do RNN
+→ transformer oparty na attention
+→ skalowane modele językowe
+</code></pre>
+<hr>
+</div></details><details class="lesson-section" id="s15"><summary><span class="section-counter">15</span><span>Najważniejszy obraz mentalny</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Wczesny encoder–decoder mówił:</p>
+<pre><code class="language-text">Przeczytaj wszystko.
+Ściśnij całość do jednej notatki.
+Na jej podstawie wygeneruj wynik.
+</code></pre>
+<p>Encoder–decoder z attention mówi:</p>
+<pre><code class="language-text">Zachowaj notatki z każdego fragmentu wejścia.
+Przy każdym kroku wyniku wybierz te, które są teraz potrzebne.
+</code></pre>
+<p>To fundamentalna zmiana:</p>
+<blockquote>
+<p>Pamięć przestaje być wyłącznie jednym skompresowanym stanem, a staje się zbiorem reprezentacji, do których model uzyskuje dynamiczny dostęp.</p>
+</blockquote>
+<hr>
+</div></details><details class="lesson-section" id="s16"><summary><span class="section-counter">16</span><span>Pytania kontrolne</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>1. Jakie zadania rozdziela encoder–decoder?</h4>
+<h4>2. Dlaczego pojedynczy context vector był wąskim gardłem?</h4>
+<h4>3. Co robi attention przy generowaniu każdego tokenu?</h4>
+<h4>4. Jakie ograniczenie pozostało w modelach RNN z attention?</h4>
+</div></details><details class="lesson-section" id="s17"><summary><span class="section-counter">17</span><span>Odpowiedzi</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>1.</h4>
+<p>Encoder buduje reprezentacje sekwencji wejściowej, a decoder wykorzystuje je do wygenerowania sekwencji wyjściowej.</p>
+<h4>2.</h4>
+<p>Ponieważ całe wejście — niezależnie od długości — musiało zostać skompresowane do jednego wektora o stałym rozmiarze. Przy dłuższych sekwencjach część informacji ginęła.</p>
+<h4>3.</h4>
+<p>Porównuje bieżący stan decodera ze stanami encodera, nadaje im wagi istotności i tworzy kontekst dopasowany do aktualnie generowanego tokenu.</p>
+<h4>4.</h4>
+<p>Encoder i decoder nadal były rekurencyjne. Tokeny musiały być przetwarzane kolejno, co ograniczało równoległość i szybkość treningu.</p>
+<p>Następna lekcja: <strong>self-attention oraz query, key i value — jak model pozwala każdemu tokenowi bezpośrednio pobierać informacje od pozostałych tokenów</strong>.</p>
+</div></details></div></section><section id="sources"><div class="kicker">LEKTURA UZUPEŁNIAJĄCA</div><h2>Źródła i dalsza nauka</h2><ul class="sources"><li><a href="https://arxiv.org/abs/1409.3215" target="_blank" rel="noopener noreferrer">Sutskever, Vinyals, Le (2014): Sequence to Sequence Learning with Neural Networks ↗</a></li><li><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener noreferrer">Bahdanau, Cho, Bengio (2014): Neural Machine Translation by Jointly Learning to Align and Translate ↗</a></li><li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Vaswani i in. (2017): Attention Is All You Need ↗</a></li></ul></section><nav class="prev-next" aria-label="Nawigacja lekcji"><a href="15.html"><small>← Poprzednia lekcja</small><b>LSTM: pamięć z bramkami</b></a><a class="next" href="17.html"><small>Następna lekcja →</small><b>Self-attention: Query, Key i Value</b></a></nav></article></main><footer><div class="shell footer-inner"><b>AI OD ŚRODKA <span>+</span></b><span>Podręcznik techniczny · 2026 · bez reklam i analityki</span><a href="glossary.html">Słownik pojęć ↗</a></div></footer><dialog id="search-dialog"><form method="dialog" class="search-top"><h2>Szukaj w kursie</h2><button aria-label="Zamknij wyszukiwanie">×</button></form><input type="search" id="search-input" placeholder="np. gradient, maska, LSTM..." aria-label="Szukana fraza"><div id="search-results" aria-live="polite"></div></dialog></body></html>

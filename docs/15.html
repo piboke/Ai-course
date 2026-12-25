@@ -1,0 +1,259 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Jak ograniczyć problem zanikającego gradientu i kontrolować, co zapisać, zachować i odczytać."><meta name="theme-color" content="#222b36"><title>LSTM: pamięć z bramkami | AI od środka</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/katex/katex.min.css"><script defer src="assets/search-index.js"></script><script defer src="assets/app.js"></script></head><body data-lesson="15"><a class="skip" href="#main">Przejdź do treści</a><header class="header"><div class="shell header-inner"><a class="brand" href="index.html"><span class="brandmark">AI<span>+</span></span><span><b>AI OD ŚRODKA</b><small>OD WEKTORA DO LLM</small></span></a><nav aria-label="Menu główne"><a href="index.html">Program kursu</a><a href="glossary.html">Słownik</a><a href="laboratorium.html">Laboratorium</a></nav><button class="search-trigger" type="button" aria-label="Szukaj w kursie">⌕ <span>Szukaj</span></button></div></header><main id="main" class="shell layout"><aside class="sidebar"><details class="mobile-menu"><summary>Spis lekcji <span>+</span></summary><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" aria-current="page"><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" ><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" ><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" ><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></details><div class="desktop-nav"><div class="nav-head"><span class="kicker">Program kursu</span><span data-progress>0 / 21</span></div><div class="progressbar"><i data-progress-bar></i></div><nav aria-label="Lekcje"><div class="nav-group"><p>Matematyka i sieci</p><a href="01.html" ><span class="mono">01</span><span>Wektory i podobieństwo</span><span class="check" data-status="1"></span></a><a href="02.html" ><span class="mono">02</span><span>Macierze jako transformacje</span><span class="check" data-status="2"></span></a><a href="03.html" ><span class="mono">03</span><span>Jak sieć uczy się wag</span><span class="check" data-status="3"></span></a><a href="04.html" ><span class="mono">04</span><span>Warstwy ukryte i aktywacje</span><span class="check" data-status="4"></span></a><a href="05.html" ><span class="mono">05</span><span>Uczenie na wielu przykładach</span><span class="check" data-status="5"></span></a></div><div class="nav-group"><p>Tekst i trening</p><a href="06.html" ><span class="mono">06</span><span>Od tekstu do tokenów i embeddingów</span><span class="check" data-status="6"></span></a><a href="07.html" ><span class="mono">07</span><span>Modele językowe i prawdopodobieństwo</span><span class="check" data-status="7"></span></a><a href="08.html" ><span class="mono">08</span><span>Pojedynczy neuron krok po kroku</span><span class="check" data-status="8"></span></a><a href="09.html" ><span class="mono">09</span><span>Pierwsza sieć wielowarstwowa</span><span class="check" data-status="9"></span></a><a href="10.html" ><span class="mono">10</span><span>Wiele neuronów w warstwie</span><span class="check" data-status="10"></span></a><a href="11.html" ><span class="mono">11</span><span>Backpropagation bez przeskoków</span><span class="check" data-status="11"></span></a><a href="12.html" ><span class="mono">12</span><span>Batch, mini-batch, epoch i SGD</span><span class="check" data-status="12"></span></a><a href="13.html" ><span class="mono">13</span><span>Optymalizatory: od SGD do AdamW</span><span class="check" data-status="13"></span></a></div><div class="nav-group"><p>Sekwencje i attention</p><a href="14.html" ><span class="mono">14</span><span>Sekwencje i sieci rekurencyjne (RNN)</span><span class="check" data-status="14"></span></a><a href="15.html" aria-current="page"><span class="mono">15</span><span>LSTM: pamięć z bramkami</span><span class="check" data-status="15"></span></a><a href="16.html" ><span class="mono">16</span><span>Encoder–decoder i narodziny attention</span><span class="check" data-status="16"></span></a><a href="17.html" ><span class="mono">17</span><span>Self-attention: Query, Key i Value</span><span class="check" data-status="17"></span></a><a href="18.html" ><span class="mono">18</span><span>Multi-head attention</span><span class="check" data-status="18"></span></a><a href="19.html" ><span class="mono">19</span><span>Pełny blok transformera</span><span class="check" data-status="19"></span></a></div><div class="nav-group"><p>Modele językowe</p><a href="20.html" ><span class="mono">20</span><span>Trzy rodziny transformerów</span><span class="check" data-status="20"></span></a><a href="21.html" ><span class="mono">21</span><span>Od predykcji do treningu modelu</span><span class="check" data-status="21"></span></a></div></nav></div></aside><article class="lesson"><div class="breadcrumb"><a href="index.html">Program</a><span>/</span><span>Sekwencje i attention</span></div><div class="lesson-hero"><p class="kicker"><i class="dot"></i> LEKCJA 15 / 21</p><h1>LSTM: pamięć z bramkami<span>.</span></h1><p class="lead">Jak ograniczyć problem zanikającego gradientu i kontrolować, co zapisać, zachować i odczytać.</p><div class="meta"><span>12–16 min · pełna lekcja</span><button class="outline" type="button" data-mark="15">Oznacz jako ukończoną</button></div></div><div class="quicknav"><a href="#overview">01 · Intuicja</a><a href="#definitions">02 · Definicje</a><a href="#deep">03 · Mechanizm i obliczenia</a><a href="#sources">04 · Źródła</a></div><section id="overview" class="overview"><div class="kicker">POZIOM 1 / ZROZUM IDEĘ</div><h2>O co w tym chodzi?</h2><div class="info-grid"><div><h3>Dlaczego?</h3><p>Prosta RNN wielokrotnie przekształca stan; długie zależności trudno przenieść zarówno przy forward, jak i backward. Chcemy osobnej ścieżki pamięci.</p></div><div><h3>Jak?</h3><p>LSTM utrzymuje cell state i hidden state, oblicza bramki zapominania, zapisu i wyjścia. Bramki są wartościami od 0 do 1 i regulują przepływ informacji.</p></div></div><div class="example"><div class="kicker">PRZYKŁAD NA LICZBACH</div><p>Przy stanie c=4, forget gate 0,8, input gate 0,5 i kandydacie 1, nowy stan c=0,8·4+0,5·1=3,7. Rzeczywiste bramki to wektory uczone z danych.</p></div><p class="related">Potrzebujesz kontekstu? <a href="14.html">Lekcja 14 · Sekwencje i sieci rekurencyjne (RNN) ↗</a></p></section><section id="definitions"><div class="kicker">POZIOM 2 / POJĘCIA</div><h2>Zanim przejdziesz dalej</h2><div class="term-grid"><a class="term-card" href="glossary.html#lstm"><b>LSTM</b><span>Long Short-Term Memory: wariant RNN z osobnym stanem pamięci i bramkami, które mogą zachowywać, zapisywać i odczytywać informację.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#cell-state"><b>Cell state</b><span>Stan pamięci cₜ LSTM. Jest aktualizowany przez selektywne zachowanie starej wartości i dodanie kandydata; pomaga przekazać informację przez długie sekwencje.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#hidden-state"><b>Stan ukryty (hidden state)</b><span>Wektor pośredniej reprezentacji informacji, np. hₜ RNN niosący kontekst przeszłości do następnego kroku. W transformerze także mówi się o stanach tokenów w warstwach.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#gate"><b>Bramka (gate)</b><span>Wektor wartości od 0 do 1 regulujący, ile informacji przepłynie dalej. Element-wise multiplication oznacza osobną decyzję dla każdej współrzędnej.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#sigmoid"><b>Sigmoid</b><span>Funkcja 1/(1+exp(-x)); mapuje liczby rzeczywiste do (0,1). Stosowana między innymi w bramkach LSTM. W skrajnych zakresach jej gradient jest mały.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#tanh"><b>Tanh</b><span>Tangens hiperboliczny mapujący liczby rzeczywiste do (-1,1). Może reprezentować dodatnie i ujemne kandydaty stanu LSTM; pochodna maleje przy nasyceniu.</span><small>Definicja ↗</small></a><a class="term-card" href="glossary.html#vanishing-gradient"><b>Zanikający gradient</b><span>Problem, gdy wielokrotne mnożenie przez małe pochodne powoduje bardzo małe gradienty wcześniejszych części sieci. Utrudnia uczenie odległych zależności.</span><small>Definicja ↗</small></a></div><p><a class="text-link" href="glossary.html">Pełny słownik pojęć ↗</a></p></section><section id="deep"><div class="kicker">POZIOM 3 / PEŁNA LEKCJA</div><div class="section-head"><div><h2>Mechanizm i obliczenia</h2><p>Rozwiń interesujący Cię fragment lub przeczytaj całość. Wzory, kod i ćwiczenia są w środku.</p></div><button id="expand-all" class="outline" type="button">Rozwiń wszystko +</button></div><div class="details-list"><details class="lesson-section" id="s1"><summary><span class="section-counter">01</span><span>Krótki recap</span><span class="plus">+</span></summary><div class="deep-content prose"><p>RNN przetwarza sekwencję krok po kroku:</p>
+<pre><code class="language-text">nowy stan = aktualny token + poprzedni stan
+</code></pre>
+<p>Stan ukryty (<em>hidden state</em>) jest skompresowanym podsumowaniem wcześniejszej części sekwencji.</p>
+<p>Problem polega na tym, że przy każdym kroku cały stan zostaje ponownie przeliczony. Stara informacja może zostać nadpisana, a podczas treningu sygnał dotyczący odległych zależności może zaniknąć.</p>
+<p>Potrzebujemy więc pamięci, którą model potrafi kontrolować bardziej świadomie:</p>
+<ul>
+<li>część informacji zachować,</li>
+<li>część usunąć,</li>
+<li>część dopisać,</li>
+<li>udostępnić tylko to, co jest teraz potrzebne.</li>
+</ul>
+<hr>
+</div></details><details class="lesson-section" id="s2"><summary><span class="section-counter">02</span><span>Problem: RNN ma stan, ale nie ma dobrego zarządzania stanem</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Wyobraź sobie program z jedną zmienną:</p>
+<pre><code class="language-csharp">state = Update(state, currentInput);
+</code></pre>
+<p>Za każdym wywołaniem <code>Update</code> stan jest gruntownie przeliczany. Nie istnieją osobne operacje:</p>
+<pre><code class="language-csharp">Keep(importantInformation);
+Forget(outdatedInformation);
+Write(newInformation);
+</code></pre>
+<p>Vanilla RNN musi nauczyć się tych zachowań pośrednio, wewnątrz jednej transformacji.</p>
+<p>Przy krótkich zależnościach może to działać. Przy długich jest znacznie trudniejsze.</p>
+<hr>
+</div></details><details class="lesson-section" id="s3"><summary><span class="section-counter">03</span><span>LSTM dodaje osobną ścieżkę pamięci</span><span class="plus">+</span></summary><div class="deep-content prose"><p><strong>LSTM</strong> oznacza <strong>Long Short-Term Memory</strong>.</p>
+<p>Nazwa może brzmieć dziwnie, ale opisuje cel architektury: połączenie bieżącego przetwarzania z możliwością zachowania informacji przez wiele kroków.</p>
+<p>LSTM posiada dwa rodzaje stanu:</p>
+<ul>
+<li><strong>cell state</strong> — długoterminową pamięć komórki;</li>
+<li><strong>hidden state</strong> — bieżącą reprezentację używaną do produkowania wyników i komunikowania się z następnym krokiem.</li>
+</ul>
+<p>Można to porównać do aplikacji:</p>
+<pre><code class="language-text">cell state   = trwały model stanu
+hidden state = bieżący widok potrzebny w tym momencie
+</code></pre>
+<p>To nie jest idealna analogia, ale dobrze oddaje rozdzielenie ról.</p>
+<hr>
+</div></details><details class="lesson-section" id="s4"><summary><span class="section-counter">04</span><span>Najważniejsza zmiana: bramki</span><span class="plus">+</span></summary><div class="deep-content prose"><p>LSTM wprowadza <strong>bramki</strong> (<em>gates</em>). Są to wyuczone regulatory przepływu informacji.</p>
+<p>Każda bramka zwraca dla poszczególnych elementów pamięci wartości w przybliżeniu od 0 do 1:</p>
+<ul>
+<li>wartość bliska <code>0</code> — zablokuj informację;</li>
+<li>wartość bliska <code>1</code> — przepuść ją;</li>
+<li>wartość pośrednia — przepuść częściowo.</li>
+</ul>
+<p>Bramki nie są zestawem ręcznie napisanych reguł. To małe wyuczone warstwy sieci. Podczas treningu uczą się, jakie decyzje pomagają zmniejszać loss.</p>
+<p>LSTM ma trzy podstawowe bramki:</p>
+<ol>
+<li>zapominania,</li>
+<li>zapisu,</li>
+<li>wyjścia.</li>
+</ol>
+<hr>
+</div></details><details class="lesson-section" id="s5"><summary><span class="section-counter">05</span><span>Bramka zapominania: co przestało być potrzebne?</span><span class="plus">+</span></summary><div class="deep-content prose"><p><strong>Forget gate</strong> analizuje:</p>
+<ul>
+<li>bieżące wejście,</li>
+<li>poprzedni hidden state.</li>
+</ul>
+<p>Następnie decyduje, które fragmenty dotychczasowej pamięci należy zachować.</p>
+<p>Przykład:</p>
+<blockquote>
+<p>Anna wzięła czerwony parasol. Kilka zdań później oddała go Markowi.</p>
+</blockquote>
+<p>Po informacji o przekazaniu parasola wcześniejsze skojarzenie:</p>
+<pre><code class="language-text">właściciel parasola = Anna
+</code></pre>
+<p>staje się nieaktualne. Model powinien je osłabić i zacząć pamiętać nowego właściciela.</p>
+<p>„Zapominanie” nie jest wadą. Jest koniecznym mechanizmem aktualizowania stanu świata.</p>
+<hr>
+</div></details><details class="lesson-section" id="s6"><summary><span class="section-counter">06</span><span>Bramka zapisu: co nowego warto zapamiętać?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Ten etap jest często opisywany jako połączenie dwóch elementów:</p>
+<ul>
+<li><strong>input gate</strong> decyduje, ile nowej informacji zapisać;</li>
+<li>model tworzy kandydatów na nową treść pamięci.</li>
+</ul>
+<p>W uproszczeniu:</p>
+<pre><code class="language-text">nowa informacja     = co potencjalnie można zapisać
+bramka zapisu       = jaka część jest rzeczywiście istotna
+</code></pre>
+<p>LSTM nie zapisuje więc automatycznie wszystkiego, co zobaczy.</p>
+<p>W zdaniu:</p>
+<blockquote>
+<p>Marek, zmęczony po całym dniu, przeprowadził się z Krakowa do Gdańska.</p>
+</blockquote>
+<p>W zależności od zadania model może uznać zmianę miasta za ważniejszą niż informację o chwilowym zmęczeniu.</p>
+<p>Nie oznacza to, że konkretna część komórki przechowuje dosłownie pole <code>City = Gdańsk</code>. Reprezentacja nadal jest rozproszona w wektorach liczb.</p>
+<hr>
+</div></details><details class="lesson-section" id="s7"><summary><span class="section-counter">07</span><span>Aktualizacja cell state</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Nowa pamięć powstaje przez połączenie dwóch operacji:</p>
+<pre><code class="language-text">stara pamięć × decyzja o zachowaniu
++
+nowa treść × decyzja o zapisaniu
+</code></pre>
+<p>To jest sedno LSTM.</p>
+<p>Zamiast za każdym razem budować cały stan całkowicie od nowa, model może zachować dużą część poprzedniej pamięci i zmienić tylko wybrane fragmenty.</p>
+<p>Najważniejsza ścieżka wygląda koncepcyjnie tak:</p>
+<pre><code class="language-text">pamięć poprzednia ───────────────► pamięć nowa
+          │                             ▲
+          ├── usuń zbędne fragmenty ────┤
+          └── dopisz nowe informacje ───┘
+</code></pre>
+<p>Ta stosunkowo bezpośrednia droga pomaga zarówno przenosić informacje do przodu, jak i propagować sygnał treningowy wstecz.</p>
+<hr>
+</div></details><details class="lesson-section" id="s8"><summary><span class="section-counter">08</span><span>Bramka wyjścia: czego potrzebujemy teraz?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Cell state może zawierać więcej informacji, niż potrzeba w aktualnym kroku.</p>
+<p><strong>Output gate</strong> decyduje, która część pamięci ma wpłynąć na aktualny hidden state.</p>
+<p>Przykładowo model może pamiętać:</p>
+<ul>
+<li>kto jest bohaterem zdania,</li>
+<li>jaki przedmiot posiada,</li>
+<li>gdzie się znajduje,</li>
+<li>jaki jest czas wypowiedzi.</li>
+</ul>
+<p>Podczas przewidywania czasownika szczególnie istotna może być osoba i liczba podmiotu. Podczas przewidywania nazwy miejsca — informacja o lokalizacji.</p>
+<p>Bramka wyjścia nie usuwa pozostałej pamięci. Kontroluje jedynie to, co zostanie wystawione jako bieżąca reprezentacja.</p>
+<hr>
+</div></details><details class="lesson-section" id="s9"><summary><span class="section-counter">09</span><span>Cały krok LSTM</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Na każdym kroku komórka wykonuje koncepcyjnie cztery decyzje:</p>
+<pre><code class="language-text">1. Co usunąć ze starej pamięci?
+2. Jaką nową treść przygotować?
+3. Ile tej treści zapisać?
+4. Którą część pamięci ujawnić na wyjściu?
+</code></pre>
+<p>W rezultacie powstają:</p>
+<ul>
+<li>nowy cell state,</li>
+<li>nowy hidden state.</li>
+</ul>
+<p>Oba są przekazywane do kolejnego kroku sekwencji.</p>
+<pre><code class="language-text">aktualny token
+      +
+poprzedni hidden state
+      +
+poprzedni cell state
+      ↓
+     LSTM
+      ↓
+nowy hidden state + nowy cell state
+</code></pre>
+<hr>
+</div></details><details class="lesson-section" id="s10"><summary><span class="section-counter">10</span><span>Prosty przykład: pamiętanie podmiotu</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Rozważmy:</p>
+<blockquote>
+<p>Samochód, który kupili sąsiedzi po wielu miesiącach poszukiwań, był czerwony.</p>
+</blockquote>
+<p>Aby poprawnie powiązać „był czerwony” z „samochód”, model musi przetrzymać informację o głównym podmiocie mimo dodatkowego fragmentu o sąsiadach.</p>
+<p>Koncepcyjnie LSTM może działać tak:</p>
+<table>
+<thead>
+<tr>
+<th>Fragment</th>
+<th>Decyzja dotycząca pamięci</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>„Samochód”</td>
+<td>zapisz główny podmiot</td>
+</tr>
+<tr>
+<td>„który kupili sąsiedzi”</td>
+<td>przetwarzaj informację poboczną, ale zachowaj główny podmiot</td>
+</tr>
+<tr>
+<td>„po wielu miesiącach poszukiwań”</td>
+<td>nie nadpisuj nim istotnej pamięci</td>
+</tr>
+<tr>
+<td>„był czerwony”</td>
+<td>wykorzystaj zapamiętany podmiot</td>
+</tr>
+</tbody></table>
+<p>LSTM nie otrzymuje takiej tabeli podczas treningu. Uczy się podobnego zachowania, ponieważ pomaga ono przewidywać poprawne dalsze tokeny.</p>
+<hr>
+</div></details><details class="lesson-section" id="s11"><summary><span class="section-counter">11</span><span>Dlaczego LSTM łagodzi zanikanie gradientu?</span><span class="plus">+</span></summary><div class="deep-content prose"><p>W vanilla RNN stan jest wielokrotnie przepuszczany przez pełną transformację. Informacja treningowa musi więc przejść przez długi łańcuch przekształceń.</p>
+<p>LSTM tworzy bardziej bezpośrednią ścieżkę przez cell state. Jeśli bramka zapominania pozostaje blisko <code>1</code>, część pamięci może przechodzić przez kolejne kroki z niewielkimi zmianami.</p>
+<p>To nie eliminuje całkowicie problemów z gradientami ani nie daje nieskończonej pamięci. Sprawia jednak, że zachowanie informacji przez dłuższy czas staje się znacznie łatwiejsze do nauczenia.</p>
+<p>Ważne rozróżnienie:</p>
+<blockquote>
+<p>LSTM nie wie z góry, co należy pamiętać. Ma architekturę, która pozwala mu nauczyć się pamiętania.</p>
+</blockquote>
+<hr>
+</div></details><details class="lesson-section" id="s12"><summary><span class="section-counter">12</span><span>Cena za lepszą pamięć</span><span class="plus">+</span></summary><div class="deep-content prose"><p>LSTM jest bardziej złożone niż vanilla RNN.</p>
+<p>Zamiast jednej prostej aktualizacji wykonuje kilka wyuczonych operacji dla każdego tokenu. Oznacza to:</p>
+<ul>
+<li>więcej parametrów,</li>
+<li>więcej obliczeń,</li>
+<li>większe zużycie pamięci,</li>
+<li>trudniejszą analizę zachowania,</li>
+<li>nadal sekwencyjne przetwarzanie.</li>
+</ul>
+<p>Ostatni punkt stanie się szczególnie ważny.</p>
+<p>Aby policzyć krok 100, LSTM potrzebuje wyniku kroku 99. Nie można łatwo przetworzyć wszystkich tokenów równolegle.</p>
+<p>Dla procesorów graficznych, które najlepiej radzą sobie z dużymi równoległymi operacjami, jest to poważne ograniczenie.</p>
+<hr>
+</div></details><details class="lesson-section" id="s13"><summary><span class="section-counter">13</span><span>GRU: prostszy krewny LSTM</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Później zaproponowano <strong>GRU</strong> — <em>Gated Recurrent Unit</em>.</p>
+<p>GRU wykorzystuje podobny pomysł sterowania pamięcią za pomocą bramek, ale ma prostszą konstrukcję:</p>
+<ul>
+<li>nie rozdziela tak wyraźnie cell state i hidden state;</li>
+<li>wykorzystuje mniej bramek;</li>
+<li>ma mniej parametrów;</li>
+<li>często trenuje się szybciej.</li>
+</ul>
+<p>Nie istnieje uniwersalna zasada, że LSTM zawsze jest lepsze od GRU. Wynik zależy od danych i zadania.</p>
+<p>Na potrzeby naszej historii ważniejsze jest to, co je łączy:</p>
+<blockquote>
+<p>Obie architektury próbują naprawić RNN przez dodanie wyuczonych mechanizmów kontrolujących przepływ pamięci.</p>
+</blockquote>
+<hr>
+</div></details><details class="lesson-section" id="s14"><summary><span class="section-counter">14</span><span>Kontekst historyczny</span><span class="plus">+</span></summary><div class="deep-content prose"><p>LSTM zostało zaproponowane przez Seppa Hochreitera i Jürgena Schmidhubera w 1997 roku.</p>
+<p>Historyczny ciąg wygląda tak:</p>
+<pre><code class="language-text">RNN
+Stan pozwala obsługiwać sekwencje
+        ↓
+Problem
+Odległe informacje znikają, a gradient zanika
+        ↓
+LSTM
+Osobna pamięć i bramki sterujące jej aktualizacją
+        ↓
+Rezultat
+Skuteczniejsze uczenie dłuższych zależności
+        ↓
+Nadal nierozwiązany problem
+Sekwencyjne obliczenia i ograniczony dostęp do odległej historii
+</code></pre>
+<p>LSTM przez lata było jednym z podstawowych narzędzi w:</p>
+<ul>
+<li>rozpoznawaniu mowy,</li>
+<li>tłumaczeniu maszynowym,</li>
+<li>generowaniu tekstu,</li>
+<li>analizie pisma ręcznego,</li>
+<li>prognozowaniu szeregów czasowych.</li>
+</ul>
+<p>To był realny przełom, ale nie koniec historii.</p>
+<hr>
+</div></details><details class="lesson-section" id="s15"><summary><span class="section-counter">15</span><span>Najważniejszy obraz mentalny</span><span class="plus">+</span></summary><div class="deep-content prose"><p>Vanilla RNN ma jedną stale przepisywaną notatkę:</p>
+<pre><code class="language-text">stan = przepisz całą notatkę na podstawie nowego tokenu
+</code></pre>
+<p>LSTM ma pamięć z wyuczonym systemem kontroli:</p>
+<pre><code class="language-text">usuń nieaktualne
+zachowaj ważne
+dopisz nowe
+pokaż to, co teraz potrzebne
+</code></pre>
+<p>Bramki nie rozumują symbolicznie i nie wykonują ręcznie ustalonych reguł. Są różniczkowalnymi elementami sieci, których zachowanie powstaje podczas treningu.</p>
+<hr>
+</div></details><details class="lesson-section" id="s16"><summary><span class="section-counter">16</span><span>Pytania kontrolne</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>1. Dlaczego sam hidden state vanilla RNN był niewystarczający?</h4>
+<h4>2. Jakie trzy podstawowe decyzje podejmują bramki LSTM?</h4>
+<h4>3. Jaka jest różnica między cell state a hidden state?</h4>
+<h4>4. Jakie istotne ograniczenie pozostaje mimo zastosowania LSTM?</h4>
+</div></details><details class="lesson-section" id="s17"><summary><span class="section-counter">17</span><span>Odpowiedzi</span><span class="plus">+</span></summary><div class="deep-content prose"><h4>1.</h4>
+<p>Ponieważ na każdym kroku był w całości ponownie przeliczany. Model nie miał wygodnego mechanizmu selektywnego zachowywania, usuwania i dopisywania informacji.</p>
+<h4>2.</h4>
+<p>Decydują:</p>
+<ul>
+<li>co zapomnieć,</li>
+<li>co nowego zapisać,</li>
+<li>którą część pamięci udostępnić na wyjściu.</li>
+</ul>
+<h4>3.</h4>
+<p>Cell state służy jako bardziej długoterminowa ścieżka pamięci. Hidden state jest bieżącą reprezentacją wykorzystywaną przy aktualnym kroku i przekazywaną dalej.</p>
+<h4>4.</h4>
+<p>LSTM nadal przetwarza sekwencję krok po kroku. Utrudnia to równoległe obliczenia, a cała historia nadal jest reprezentowana przez stany o ograniczonym rozmiarze.</p>
+<p>Następna lekcja: <strong>od encoder–decoder do attention — dlaczego nawet LSTM nie wystarczało do dobrego tłumaczenia długich zdań</strong>.</p>
+</div></details></div></section><section id="sources"><div class="kicker">LEKTURA UZUPEŁNIAJĄCA</div><h2>Źródła i dalsza nauka</h2><ul class="sources"><li><a href="https://doi.org/10.1162/neco.1997.9.8.1735" target="_blank" rel="noopener noreferrer">Hochreiter, Schmidhuber (1997): Long Short-Term Memory ↗</a></li><li><a href="https://www.deeplearningbook.org/contents/rnn.html" target="_blank" rel="noopener noreferrer">Goodfellow, Bengio, Courville (2016): Sequence Modeling: Recurrent and Recursive Nets ↗</a></li></ul></section><nav class="prev-next" aria-label="Nawigacja lekcji"><a href="14.html"><small>← Poprzednia lekcja</small><b>Sekwencje i sieci rekurencyjne (RNN)</b></a><a class="next" href="16.html"><small>Następna lekcja →</small><b>Encoder–decoder i narodziny attention</b></a></nav></article></main><footer><div class="shell footer-inner"><b>AI OD ŚRODKA <span>+</span></b><span>Podręcznik techniczny · 2026 · bez reklam i analityki</span><a href="glossary.html">Słownik pojęć ↗</a></div></footer><dialog id="search-dialog"><form method="dialog" class="search-top"><h2>Szukaj w kursie</h2><button aria-label="Zamknij wyszukiwanie">×</button></form><input type="search" id="search-input" placeholder="np. gradient, maska, LSTM..." aria-label="Szukana fraza"><div id="search-results" aria-live="polite"></div></dialog></body></html>
