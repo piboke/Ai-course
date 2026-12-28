@@ -1,6 +1,6 @@
 # AI od środka
 
-Polski, wielopoziomowy podręcznik techniczny. Zawiera 21 dotychczasowych lekcji kursu (1–19 zachowują pełne rozwinięcia, 20–21 rozbudowane), 106 definicji, wyszukiwanie, linki między lekcjami, źródła, przykłady, ćwiczenia i 4 kalkulatory. Lokalnie pamięta ukończone lekcje i ostatnio otwartą stronę. Nie ma backendu, analityki, reklam ani zdalnych fontów.
+Polski, wielopoziomowy podręcznik techniczny. Zawiera lekcje kursu, połączone ze słownikiem definicji, wyszukiwanie, linki między lekcjami, źródła, przykłady, ćwiczenia i 4 kalkulatory. Lokalnie pamięta ukończone lekcje i ostatnio otwartą stronę. Nie ma backendu, analityki, reklam ani zdalnych fontów.
 
 ## Uruchomienie
 
@@ -28,4 +28,4 @@ Publiczny GitHub Pages oznacza dostęp publiczny; nie publikujemy żadnych osobi
 
 ## Aktualizacja
 
-Dodaj nowy plik Markdown i metadane do catalog.json, w razie potrzeby uzupełnij słownik i źródła. Gdy kurs wyjdzie poza aktualne 4 grupy, dostosuj zakresy groups w build.mjs i ostatnią lekcję w nawigacji. Wykonaj build oraz test links. Wygenerowane docs/ są celowo w repo, aby wdrożenie nie wymagało Node w runtime.
+Dodaj nowy plik Markdown i metadane do catalog.json, w razie potrzeby uzupełnij słownik i źródła. Licznik i ostatnia lekcja wynikają z katalogu; gdy potrzebna będzie nowa grupa, dostosuj zakresy groups w build.mjs. Wykonaj build oraz test links. Wygenerowane docs/ są celowo w repo, aby wdrożenie nie wymagało Node w runtime.

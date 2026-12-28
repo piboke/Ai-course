@@ -104,3 +104,16 @@ exposure-bias	Exposure bias	21	Rozbieżność między historią prawdziwych toke
 inference	Inferencja	7	Wykonywanie wytrenowanego modelu bez standardowej aktualizacji wag. W modelu autoregresyjnym obejmuje kolejne kroki wyboru tokenu; nie jest tym samym co trening.
 padding	Padding	21	Sztuczne uzupełnienie długości sekwencji, aby umieścić je w jednym tensorze batcha. Maska może wyłączyć padding z attention i straty.
 logsumexp	LogSumExp	21	ln(Σexp(zᵢ)), stabilnie liczone jako maksimum plus log sumy eksponent różnic. Umożliwia liczenie cross-entropy z logits bez bezpośredniego exp ogromnych wartości.
+dataset	Dataset	22	Zorganizowany zbiór przykładów treningowych lub ewaluacyjnych. W LLM obejmuje dane po przygotowaniu do tokenizacji i budowy sekwencji.
+dataloader	DataLoader	22	Mechanizm dostarczający kolejne porcje przykładów, zwykle z próbkowaniem, składaniem batchy i buforowaniem.
+microbatch	Mikrobatch	22	Porcja danych przetwarzana w jednym forward i backward na urządzeniu przed ewentualną akumulacją innych gradientów.
+effective-batch	Effective batch size	22	Łączna liczba sekwencji lub ważnych celów wpływających na jeden krok optymalizacji. Należy jawnie wskazać jednostkę.
+target-mask	Maska celów	22	Określa, które pozycje wchodzą do funkcji straty; nie jest tym samym co maska attention.
+packing	Packing	22	Umieszczanie kilku krótkich sekwencji w jednej pojemności kontekstu z poprawnym traktowaniem granic i celów.
+vram	VRAM	22	Pamięć akceleratora, w której mieszczą się parametry, aktywacje, gradienty, stany optimizera oraz bufory obliczeń.
+bf16	BF16	22	16-bitowy format zmiennoprzecinkowy z 8 bitami wykładnika i 7 bitami części ułamkowej oraz znakiem.
+activation-checkpointing	Activation checkpointing	22	Zachowywanie wybranych wyników forward i ponowne liczenie innych w backward, aby oszczędzić pamięć kosztem obliczeń.
+data-parallelism	Data parallelism	22	Podział przykładów między kopie modelu z synchronizacją gradientów przed wspólną aktualizacją.
+all-reduce	All-reduce	22	Operacja komunikacji kolektywnej redukująca wartości wszystkich pracowników i zwracająca wynik każdemu, np. sumę gradientów.
+sharding	Sharding	22	Podział przechowywania stanów lub obliczeń modelu na części rozłożone pomiędzy urządzeniami.
+scheduler	Learning-rate scheduler	22	Reguła zmiany learning rate w trakcie treningu według kroków lub innego licznika postępu.
