@@ -117,3 +117,13 @@ data-parallelism	Data parallelism	22	Podział przykładów między kopie modelu 
 all-reduce	All-reduce	22	Operacja komunikacji kolektywnej redukująca wartości wszystkich pracowników i zwracająca wynik każdemu, np. sumę gradientów.
 sharding	Sharding	22	Podział przechowywania stanów lub obliczeń modelu na części rozłożone pomiędzy urządzeniami.
 scheduler	Learning-rate scheduler	22	Reguła zmiany learning rate w trakcie treningu według kroków lub innego licznika postępu.
+flop	FLOP	23	Jedna operacja zmiennoprzecinkowa. W rachunkach macierzowych zwykle liczymy mnożenie i dodawanie jako dwie operacje.
+flops-per-second	FLOP/s	23	Miara wydajności obliczeniowej: liczba operacji zmiennoprzecinkowych na sekundę. TFLOP/s to 10¹² FLOP/s.
+fma	FMA	23	Fused multiply-add: instrukcja wykonująca mnożenie i dodawanie z jednym końcowym zaokrągleniem; zwykle liczy się jako dwa FLOP-y.
+compute-budget	Budżet obliczeń	23	Łączna liczba operacji przeznaczona na trening. Nie jest rozmiarem pamięci ani czasem pracy.
+dense-model	Model gęsty	23	Model, w którym dla tokenu obliczenia wykorzystują zasadniczo pełne macierze wag warstw, w odróżnieniu od rzadko aktywowanych ekspertów.
+scaling-law	Prawo skalowania	23	Empiryczna zależność jakości lub straty od wielkości modelu, danych i budżetu, dopasowana do wyników eksperymentów.
+power-law	Zależność potęgowa	23	Funkcja postaci axᵇ; ujemny wykładnik opisuje malejący składnik, którego poprawa wymaga zwiększania skali.
+compute-optimal	Compute-optimal training	23	Dobór rozmiaru modelu i liczby tokenów minimalizujący określoną miarę straty dla ustalonego budżetu obliczeń.
+mfu	Model FLOPs utilization (MFU)	23	Stosunek użytecznej przepustowości modelowych FLOP-ów do teoretycznej maksymalnej przepustowości sprzętu w przyjętym formacie.
+gpu-hour	GPU-godzina	23	Jednostka czasu zasobu: jedno GPU zajęte przez jedną godzinę. Cztery GPU przez trzy godziny to 12 GPU-godzin.

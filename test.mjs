@@ -40,5 +40,8 @@ for(const [i,l] of catalog.entries()){
 const newLesson=await fs.readFile('docs/'+link(22),'utf8');
 assert(newLesson.includes('class="katex"')&&newLesson.includes('−0,45'));
 
+const scaling=await fs.readFile('docs/'+link(23),'utf8');
+assert(scaling.includes('class="katex"') && scaling.includes('334757888') && scaling.includes('125000'));
+assert(scaling.includes('Prawa skalowania')&&scaling.includes('glossary.html#mfu')&&scaling.includes('https://arxiv.org/abs/2203.15556'));
 const errors=JSON.parse(await fs.readFile('render-warnings.json','utf8'));assert.deepEqual(errors,[]);
 console.log('PASS: '+pages.length+' HTML pages; local links, anchors, math-render warnings and markers.');

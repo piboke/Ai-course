@@ -23,5 +23,8 @@
 "ddp":["PyTorch: DistributedDataParallel","https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html"],
 "activation-checkpoint":["PyTorch: Activation checkpointing","https://docs.pytorch.org/docs/stable/checkpoint.html"],
 "adamw-doc":["PyTorch: AdamW","https://docs.pytorch.org/docs/stable/generated/torch.optim.AdamW.html"],
-"pytorch-tuning":["PyTorch: Performance Tuning Guide","https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html"]
+"pytorch-tuning":["PyTorch: Performance Tuning Guide","https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html"],
+"kaplan-scaling":["Kaplan i in. (2020): Scaling Laws for Neural Language Models","https://arxiv.org/abs/2001.08361"],
+"chinchilla":["Hoffmann i in. (2022): Training Compute-Optimal Large Language Models","https://arxiv.org/abs/2203.15556"],
+"palm":["Chowdhery i in. (2022): PaLM: Scaling Language Modeling with Pathways (MFU)","https://arxiv.org/abs/2204.02311"]
 }
